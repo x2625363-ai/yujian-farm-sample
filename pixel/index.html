@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>像素画板</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf3df;
+        --bg-dot: #f3e2bd;
+        --card: #fffdf7;
+        --card-edge: #f0dfba;
+        --ink: #33302a;
+        --ink-soft: #7a7263;
+        --accent: #ffb703;
+        --accent-ink: #4a3200;
+        --accent2: #fb7185;
+        --btn: #fff6e3;
+        --btn-edge: #ecd9ac;
+        --btn-active: #33302a;
+        --btn-active-ink: #ffe9b8;
+        --danger: #e11d48;
+        --shadow: 0 10px 28px rgba(146, 104, 20, 0.14);
+        --toast-bg: #33302a;
+        --toast-ink: #fff6e3;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17141f;
+          --bg-dot: #241f33;
+          --card: #221e2e;
+          --card-edge: #38304d;
+          --ink: #f5eedd;
+          --ink-soft: #a79fc0;
+          --accent: #ffcf3f;
+          --accent-ink: #4a3200;
+          --accent2: #fb7185;
+          --btn: #2b2640;
+          --btn-edge: #453b63;
+          --btn-active: #ffcf3f;
+          --btn-active-ink: #4a3200;
+          --danger: #fb7185;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+          --toast-bg: #ffcf3f;
+          --toast-ink: #4a3200;
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        background:
+          radial-gradient(var(--bg-dot) 1.6px, transparent 1.7px) 0 0 / 22px 22px,
+          var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      header { text-align: center; padding: 6px 0 18px; }
+      h1 {
+        font-family:  "PingFang SC", sans-serif;
+        font-size: clamp(40px, 10vw, 58px);
+        margin: 0;
+        letter-spacing: 0.06em;
+        line-height: 1.1;
+      }
+      h1 .px { color: var(--accent2); }
+      .subtitle { margin: 8px 0 0; color: var(--ink-soft); font-size: 15px; }
+      .subtitle b { color: var(--ink); }
+
+      .layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+      .layout > * { min-width: 0; }
+      @media (min-width: 920px) {
+        .layout { grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); }
+        .board-card { position: sticky; top: 16px; }
+      }
+      .card {
+        background: var(--card);
+        border: 2px solid var(--card-edge);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .card + .card { margin-top: 16px; }
+      .card h2 {
+        font-family:  "PingFang SC", sans-serif;
+        font-size: 20px; margin: 0 0 12px; letter-spacing: 0.04em; font-weight: 400;
+      }
+
+      /* size segmented */
+      .sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+      .sizes button {
+        min-height: 44px; border-radius: 14px; border: 2px solid var(--btn-edge);
+        background: var(--btn); color: var(--ink); font-size: 15px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+      .sizes button[aria-pressed="true"] {
+        background: var(--btn-active); color: var(--btn-active-ink); border-color: var(--btn-active);
+      }
+
+      .canvas-box {
+        background: #fff;
+        border: 2px solid var(--card-edge);
+        border-radius: 16px;
+        overflow: hidden;
+        line-height: 0;
+      }
+      canvas#board {
+        width: 100%; height: auto; display: block;
+        touch-action: none; cursor: crosshair;
+        image-rendering: pixelated;
+      }
+      canvas#board:focus-visible { outline: 3px solid var(--accent2); outline-offset: 2px; }
+      .hint { margin: 12px 2px 0; color: var(--ink-soft); font-size: 13.5px; line-height: 1.55; text-align: center; }
+
+      /* tools */
+      .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .tools button, .row-btns button {
+        min-height: 58px; border-radius: 16px; border: 2px solid var(--btn-edge);
+        background: var(--btn); color: var(--ink); cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        font-size: 13.5px; font-weight: 700; padding: 6px 2px;
+      }
+      .tools button svg { width: 22px; height: 22px; }
+      .tools button[aria-pressed="true"] {
+        background: var(--btn-active); color: var(--btn-active-ink); border-color: var(--btn-active);
+      }
+      .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .row-btns button { flex-direction: row; min-height: 48px; font-size: 15px; gap: 6px; }
+      .row-btns button svg { width: 19px; height: 19px; }
+      .row-btns button:disabled { opacity: 0.38; cursor: default; }
+      .row-btns .clear-btn { color: var(--danger); }
+      button:active { transform: scale(0.97); }
+      button { transition: transform 0.08s ease, background 0.15s ease; }
+      @media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { transform: none; } }
+
+      /* palette */
+      .current-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .current-swatch {
+        width: 40px; height: 40px; border-radius: 12px; flex: none;
+        border: 2px solid var(--card-edge); background: #ffcf3f;
+      }
+      .current-row .label { font-size: 14px; color: var(--ink-soft); }
+      .current-row .hex { font-size: 16px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+      .palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+      @media (max-width: 380px) { .palette { grid-template-columns: repeat(6, 1fr); } }
+      .swatch {
+        aspect-ratio: 1; min-height: 36px; border-radius: 12px; cursor: pointer;
+        border: 2px solid rgba(0,0,0,0.12); padding: 0; position: relative;
+      }
+      .swatch[aria-pressed="true"] {
+        outline: 3px solid var(--ink); outline-offset: 2px; transform: scale(1.08);
+      }
+      .custom-wrap {
+        aspect-ratio: 1; min-height: 36px; border-radius: 12px; padding: 3px;
+        background: conic-gradient(#f87171, #facc15, #4ade80, #38bdf8, #a78bfa, #f472b6, #f87171);
+      }
+      .custom-wrap input[type="color"] {
+        width: 100%; height: 100%; display: block;
+        cursor: pointer; border: none; padding: 0; background: none;
+        border-radius: 9px; appearance: none; -webkit-appearance: none;
+      }
+      .custom-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+      .custom-wrap input[type="color"]::-webkit-color-swatch {
+        border: 2px solid rgba(255,255,255,0.85); border-radius: 9px;
+      }
+      .custom-wrap input[type="color"]::-moz-color-swatch {
+        border: 2px solid rgba(255,255,255,0.85); border-radius: 9px;
+      }
+      .custom-wrap.selected { outline: 3px solid var(--ink); outline-offset: 2px; transform: scale(1.08); }
+      .palette-note { margin: 10px 2px 0; font-size: 13px; color: var(--ink-soft); }
+
+      /* examples */
+      .examples { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .examples button {
+        border: 2px solid var(--btn-edge); background: var(--btn); border-radius: 16px;
+        padding: 8px 4px 6px; cursor: pointer; font-family: inherit; color: var(--ink);
+        display: flex; flex-direction: column; align-items: center; gap: 5px;
+        font-size: 13.5px; font-weight: 700; min-height: 44px;
+      }
+      .examples canvas {
+        width: 52px; height: 52px; border-radius: 8px; background: #fff;
+        image-rendering: pixelated;
+      }
+
+      /* export */
+      .toggle-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 6px 2px 14px; cursor: pointer; min-height: 44px;
+      }
+      .toggle-row .t-label { font-size: 15px; font-weight: 700; }
+      .toggle-row .t-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+      .switch { position: relative; flex: none; width: 56px; height: 34px; }
+      .switch input {
+        appearance: none; -webkit-appearance: none;
+        position: absolute; inset: 0; margin: 0; cursor: pointer;
+        border-radius: 999px; background: var(--btn-edge);
+        transition: background 0.18s ease;
+      }
+      .switch input::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px;
+        border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        transition: transform 0.18s ease;
+      }
+      .switch input:checked { background: var(--accent2); }
+      .switch input:checked::after { transform: translateX(22px); }
+      .switch input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .download-btn {
+        width: 100%; min-height: 56px; border: none; border-radius: 18px; cursor: pointer;
+        background: var(--accent); color: var(--accent-ink);
+        font-family:  "PingFang SC", sans-serif;
+        font-size: 21px; letter-spacing: 0.08em;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        box-shadow: 0 6px 0 rgba(146, 104, 20, 0.35);
+      }
+      .download-btn svg { width: 22px; height: 22px; }
+      .download-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(146,104,20,0.35); }
+
+      /* modal + toast */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(20, 16, 8, 0.5);
+        display: none; align-items: center; justify-content: center; padding: 20px; z-index: 40;
+      }
+      .overlay.open { display: flex; }
+      .dialog {
+        background: var(--card); color: var(--ink); border-radius: 24px;
+        padding: 24px 20px 18px; max-width: 340px; width: 100%; text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .dialog h3 { font-family:  "PingFang SC", sans-serif; font-weight: 400; font-size: 23px; margin: 0 0 8px; }
+      .dialog p { margin: 0 0 18px; color: var(--ink-soft); font-size: 14.5px; line-height: 1.6; }
+      .dialog .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .dialog button {
+        min-height: 50px; border-radius: 15px; font-size: 16px; font-weight: 800;
+        cursor: pointer; font-family: inherit; border: 2px solid var(--btn-edge);
+        background: var(--btn); color: var(--ink);
+      }
+      .dialog .danger-btn { background: var(--danger); border-color: var(--danger); color: #fff; }
+      .toast {
+        position: fixed; left: 50%; transform: translate(-50%, 16px);
+        bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--toast-bg); color: var(--toast-ink);
+        padding: 11px 18px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
+        opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+        z-index: 50; max-width: calc(100vw - 32px); text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>像素<span class="px">画板</span></h1>
+        <p class="subtitle">点一点，涂一涂 —— 画完<b>存成图片</b>，发给朋友猜猜你画的是啥</p>
+      </header>
+
+      <div class="layout">
+        <section class="card board-card" aria-label="画布">
+          <div class="sizes" role="group" aria-label="画布大小">
+            <button type="button" data-size="8" aria-pressed="false">8×8</button>
+            <button type="button" data-size="16" aria-pressed="true">16×16</button>
+            <button type="button" data-size="24" aria-pressed="false">24×24</button>
+            <button type="button" data-size="32" aria-pressed="false">32×32</button>
+          </div>
+          <div class="canvas-box">
+            <canvas id="board" width="512" height="512" tabindex="0" role="img"
+              aria-label="像素画布。用手指或鼠标点按拖动涂色；也可以用方向键移动光标，按回车涂色。"></canvas>
+          </div>
+          <p class="hint" id="boardHint">画布上已经有一只奶蛙啦，改它、或者清空自己画。手指按住滑动就能连着涂。</p>
+        </section>
+
+        <div>
+          <section class="card" aria-label="工具">
+            <h2>工具箱</h2>
+            <div class="tools" role="group" aria-label="绘图工具">
+              <button type="button" data-tool="brush" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                画笔
+              </button>
+              <button type="button" data-tool="eraser" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                橡皮
+              </button>
+              <button type="button" data-tool="fill" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 7 6.5 6.5a2.1 2.1 0 0 1 0 3L13 21l-8.5-8.5a2.1 2.1 0 0 1 0-3L11 3z"/><path d="m5 12 5-5 7 7-5 5z" opacity="0"/><path d="M22 20a2 2 0 1 0-4 0c0 1.7 2 3 2 3s2-1.3 2-3Z"/></svg>
+                填充
+              </button>
+              <button type="button" data-tool="picker" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-4 9.5-9.5 3 3L6 21z"/><path d="m15 5 3-3a2.1 2.1 0 0 1 3 3l-3 3"/><path d="m13 7 4 4"/></svg>
+                取色
+              </button>
+            </div>
+            <div class="row-btns">
+              <button type="button" id="undoBtn" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                撤销一步
+              </button>
+              <button type="button" id="clearBtn" class="clear-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                清空画布
+              </button>
+            </div>
+          </section>
+
+          <section class="card" aria-label="调色板">
+            <h2>调色板</h2>
+            <div class="current-row">
+              <div class="current-swatch" id="currentSwatch" aria-hidden="true"></div>
+              <div>
+                <div class="label">正在用的颜色</div>
+                <div class="hex" id="currentHex">#FFCF3F</div>
+              </div>
+            </div>
+            <div class="palette" id="palette"></div>
+            <p class="palette-note">最后一个彩虹格子是自定义颜色，点开随便挑。</p>
+          </section>
+
+          <section class="card" aria-label="示例图">
+            <h2>没灵感？载入示例改着玩</h2>
+            <div class="examples" id="examples"></div>
+          </section>
+
+          <section class="card" aria-label="保存图片">
+            <h2>保存你的大作</h2>
+            <label class="toggle-row" for="gridToggle">
+              <span>
+                <span class="t-label">导出时带网格线</span>
+                <div class="t-sub">关掉就是干干净净的一张图</div>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="gridToggle" aria-label="导出时带网格线" />
+              </span>
+            </label>
+            <button type="button" class="download-btn" id="downloadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              保存为 PNG 图片
+            </button>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+      <div class="dialog">
+        <h3 id="clearTitle">真的要清空吗？</h3>
+        <p>整张画布都会变空白。清错了也没事，之后还能点「撤销一步」找回来。</p>
+        <div class="actions">
+          <button type="button" id="clearCancel">先不</button>
+          <button type="button" id="clearConfirm" class="danger-btn">清空它</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- 示例图（16×16 像素数据） ---------- */
+        var EXAMPLES = [
+          {
+            name: "奶蛙",
+            palette: { Y: "#ffd23f", C: "#fff3d6", G: "#3fa34d", K: "#2b2118", W: "#ffffff", B: "#6b5b2e", P: "#ffb3c1" },
+            rows: [
+              "......YYYY......",
+              "....YYYYYYYY....",
+              "...YYYYYYYYYY...",
+              "..YYYYYYYYYYYY..",
+              "..YGGGGYYGGGGY..",
+              ".YYGWKKYYGWKKYY.",
+              ".YYGGKKYYGGKKYY.",
+              ".YPPYYYYYYYYPPY.",
+              ".YYYYYYKKYYYYYY.",
+              ".YYYYCCCCCCYYYY.",
+              "BYYYCCCCCCCCYYYB",
+              "BBYCCCCCCCCCCYBB",
+              ".YYYCCCCCCCCYYY.",
+              "..YYYCCCCCCYYY..",
+              "...YYYYYYYYYY...",
+              "..BBB......BBB.."
+            ]
+          },
+          {
+            name: "爱心",
+            palette: { R: "#ff4d6d", r: "#d90429", W: "#ffe5ec" },
+            rows: [
+              "................",
+              "..RRR.....RRR...",
+              ".RRRRR...RRRRR..",
+              "RRRRRRR.RRRRRRR.",
+              "RRRRRRRRRRRRRRR.",
+              "RWWRRRRRRRRRRRr.",
+              "RWWRRRRRRRRRRrr.",
+              ".RRRRRRRRRRRRr..",
+              ".RRRRRRRRRRRrr..",
+              "..RRRRRRRRRrr...",
+              "..RRRRRRRRrr....",
+              "...RRRRRRrr.....",
+              "....RRRRrr......",
+              ".....RRrr.......",
+              "......Rr........",
+              "................"
+            ]
+          },
+          {
+            name: "笑脸",
+            palette: { Y: "#ffd23f", K: "#2b2118", P: "#ffb3c1" },
+            rows: [
+              "................",
+              ".....YYYYYY.....",
+              "...YYYYYYYYYY...",
+              "..YYYYYYYYYYYY..",
+              ".YYYYYYYYYYYYYY.",
+              ".YYKKYYYYYYKKYY.",
+              ".YYKKYYYYYYKKYY.",
+              "YYYYYYYYYYYYYYYY",
+              "YPPYYYYYYYYYYPPY",
+              "YPPYYKYYYYKYYPPY",
+              ".YYYYKKKKKKYYYY.",
+              ".YYYYYKKKKYYYYY.",
+              "..YYYYYYYYYYYY..",
+              "...YYYYYYYYYY...",
+              ".....YYYYYY.....",
+              "................"
+            ]
+          },
+          {
+            name: "星星",
+            palette: { Y: "#ffb703", O: "#fb8500", W: "#fff3d6" },
+            rows: [
+              ".......YY.......",
+              "......YYYY......",
+              "......YWYY......",
+              ".....YYYYYY.....",
+              ".YYYYYYYYYYYYYY.",
+              "..YYYYYYYYYYYY..",
+              "...YYYYYYYYYY...",
+              "....YYYYYYYY....",
+              "....YYYYYYYY....",
+              "...YYYY..YYYY...",
+              "...YYY....YYY...",
+              "..YYY......YYY..",
+              "..YY........YY..",
+              "................",
+              "................",
+              "................"
+            ]
+          }
+        ];
+
+        var PALETTE = [
+          ["#000000", "黑色"], ["#ffffff", "白色"], ["#6b7280", "灰色"], ["#d1d5db", "浅灰"],
+          ["#ef4444", "红色"], ["#f97316", "橙色"], ["#f59e0b", "琥珀黄"], ["#facc15", "黄色"],
+          ["#84cc16", "黄绿色"], ["#22c55e", "绿色"], ["#14b8a6", "青绿色"], ["#06b6d4", "天青色"],
+          ["#3b82f6", "蓝色"], ["#6366f1", "靛蓝色"], ["#8b5cf6", "紫色"], ["#ec4899", "粉红色"],
+          ["#78350f", "深棕色"], ["#b45309", "棕色"], ["#fda4af", "浅粉色"], ["#fde68a", "奶黄色"],
+          ["#a7f3d0", "薄荷绿"], ["#bfdbfe", "浅蓝色"], ["#ddd6fe", "浅紫色"], ["#ffdbac", "肤色"]
+        ];
+
+        /* ---------- 状态 ---------- */
+        var size = 16;
+        var cells = [];               // 每格颜色字符串或 null（空白）
+        var tool = "brush";
+        var currentColor = "#ffcf3f";
+        var history = [];             // {size, cells} 快照栈
+        var drawing = false;
+        var lastCell = null;
+        var strokeChanged = false;
+        var cursor = { x: 0, y: 0 };
+        var cursorVisible = false;
+
+        var board = document.getElementById("board");
+        var ctx = board.getContext("2d");
+        var toastEl = document.getElementById("toast");
+        var undoBtn = document.getElementById("undoBtn");
+        var toastTimer = null;
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+        }
+
+        function blankCells(n) {
+          var arr = new Array(n * n);
+          for (var i = 0; i < arr.length; i++) arr[i] = null;
+          return arr;
+        }
+        function idx(x, y) { return y * size + x; }
+        function inBounds(x, y) { return x >= 0 && y >= 0 && x < size && y < size; }
+
+        function exampleCells(ex) {
+          var arr = blankCells(16);
+          for (var y = 0; y < 16; y++) {
+            for (var x = 0; x < 16; x++) {
+              var ch = ex.rows[y].charAt(x);
+              if (ch !== "." && ex.palette[ch]) arr[y * 16 + x] = ex.palette[ch];
+            }
+          }
+          return arr;
+        }
+
+        /* ---------- 渲染 ---------- */
+        function render() {
+          var px = 1024; // 内部高清渲染，CSS 自适应缩放
+          if (board.width !== px) { board.width = px; board.height = px; }
+          var cell = px / size;
+          for (var y = 0; y < size; y++) {
+            for (var x = 0; x < size; x++) {
+              var c = cells[idx(x, y)];
+              ctx.fillStyle = c || ((x + y) % 2 === 0 ? "#ffffff" : "#f4ecd9");
+              ctx.fillRect(Math.floor(x * cell), Math.floor(y * cell),
+                Math.ceil(cell) + 1, Math.ceil(cell) + 1);
+            }
+          }
+          ctx.strokeStyle = "rgba(60, 48, 20, 0.10)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (var i = 1; i < size; i++) {
+            var p = Math.round(i * cell) + 0.5;
+            ctx.moveTo(p, 0); ctx.lineTo(p, px);
+            ctx.moveTo(0, p); ctx.lineTo(px, p);
+          }
+          ctx.stroke();
+          if (cursorVisible) {
+            ctx.strokeStyle = "#e11d48";
+            ctx.lineWidth = 4;
+            ctx.strokeRect(cursor.x * cell + 2, cursor.y * cell + 2, cell - 4, cell - 4);
+          }
+        }
+
+        /* ---------- 历史 / 撤销 ---------- */
+        function pushHistory() {
+          history.push({ size: size, cells: cells.slice() });
+          if (history.length > 60) history.shift();
+          undoBtn.disabled = false;
+        }
+        function syncSizeButtons() {
+          var btns = document.querySelectorAll(".sizes button");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute("aria-pressed",
+              String(parseInt(btns[i].getAttribute("data-size"), 10) === size));
+          }
+        }
+        undoBtn.addEventListener("click", function () {
+          var prev = history.pop();
+          if (!prev) return;
+          size = prev.size;
+          cells = prev.cells;
+          undoBtn.disabled = history.length === 0;
+          syncSizeButtons();
+          render();
+          toast("撤销啦，回到上一步");
+        });
+
+        /* ---------- 工具 ---------- */
+        function setTool(t) {
+          tool = t;
+          var btns = document.querySelectorAll(".tools button");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute("aria-pressed", String(btns[i].getAttribute("data-tool") === t));
+          }
+        }
+        var toolBtns = document.querySelectorAll(".tools button");
+        for (var ti = 0; ti < toolBtns.length; ti++) {
+          (function (btn) {
+            btn.addEventListener("click", function () { setTool(btn.getAttribute("data-tool")); });
+          })(toolBtns[ti]);
+        }
+
+        function paintCell(x, y) {
+          if (!inBounds(x, y)) return;
+          var value = tool === "eraser" ? null : currentColor;
+          if (cells[idx(x, y)] !== value) {
+            cells[idx(x, y)] = value;
+            strokeChanged = true;
+          }
+        }
+        // 两点之间插值，快速滑动也不断线
+        function paintLine(x0, y0, x1, y1) {
+          var dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+          var steps = Math.max(dx, dy, 1);
+          for (var i = 0; i <= steps; i++) {
+            paintCell(Math.round(x0 + (x1 - x0) * i / steps),
+                      Math.round(y0 + (y1 - y0) * i / steps));
+          }
+        }
+        function floodFill(sx, sy) {
+          var target = cells[idx(sx, sy)];
+          if (target === currentColor) return false;
+          var stack = [[sx, sy]];
+          var seen = {};
+          while (stack.length) {
+            var cur = stack.pop(), x = cur[0], y = cur[1];
+            if (!inBounds(x, y)) continue;
+            var k = idx(x, y);
+            if (seen[k] || cells[k] !== target) continue;
+            seen[k] = true;
+            cells[k] = currentColor;
+            stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+          }
+          return true;
+        }
+
+        function cellFromEvent(e) {
+          var rect = board.getBoundingClientRect();
+          var x = Math.floor((e.clientX - rect.left) / rect.width * size);
+          var y = Math.floor((e.clientY - rect.top) / rect.height * size);
+          return { x: x, y: y };
+        }
+
+        board.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          cursorVisible = false;
+          var c = cellFromEvent(e);
+          if (!inBounds(c.x, c.y)) return;
+          if (tool === "picker") {
+            var picked = cells[idx(c.x, c.y)];
+            if (picked) {
+              setColor(picked, true);
+              setTool("brush");
+              toast("取到颜色 " + picked.toUpperCase() + "，已切回画笔");
+            } else {
+              toast("这里是空白的，换个有颜色的格子试试");
+            }
+            return;
+          }
+          if (tool === "fill") {
+            if (cells[idx(c.x, c.y)] === currentColor) {
+              toast("这一片已经是这个颜色啦");
+              return;
+            }
+            pushHistory();
+            floodFill(c.x, c.y);
+            render();
+            return;
+          }
+          // 画笔 / 橡皮
+          pushHistory();
+          strokeChanged = false;
+          drawing = true;
+          lastCell = c;
+          try { board.setPointerCapture(e.pointerId); } catch (err) {}
+          paintCell(c.x, c.y);
+          render();
+        });
+        board.addEventListener("pointermove", function (e) {
+          if (!drawing) return;
+          e.preventDefault();
+          var c = cellFromEvent(e);
+          var cx = Math.max(0, Math.min(size - 1, c.x));
+          var cy = Math.max(0, Math.min(size - 1, c.y));
+          paintLine(lastCell.x, lastCell.y, cx, cy);
+          lastCell = { x: cx, y: cy };
+          render();
+        });
+        function endStroke() {
+          if (!drawing) return;
+          drawing = false;
+          lastCell = null;
+          if (!strokeChanged) {
+            history.pop(); // 这一笔什么都没改，不占撤销名额
+            undoBtn.disabled = history.length === 0;
+          }
+        }
+        board.addEventListener("pointerup", endStroke);
+        board.addEventListener("pointercancel", endStroke);
+        board.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+        /* 键盘涂色 */
+        board.addEventListener("keydown", function (e) {
+          var handled = true;
+          if (e.key === "ArrowLeft") cursor.x = Math.max(0, cursor.x - 1);
+          else if (e.key === "ArrowRight") cursor.x = Math.min(size - 1, cursor.x + 1);
+          else if (e.key === "ArrowUp") cursor.y = Math.max(0, cursor.y - 1);
+          else if (e.key === "ArrowDown") cursor.y = Math.min(size - 1, cursor.y + 1);
+          else if (e.key === "Enter" || e.key === " ") {
+            if (tool === "picker") {
+              var picked = cells[idx(cursor.x, cursor.y)];
+              if (picked) { setColor(picked, true); setTool("brush"); }
+            } else if (tool === "fill") {
+              if (cells[idx(cursor.x, cursor.y)] !== currentColor) {
+                pushHistory(); floodFill(cursor.x, cursor.y);
+              }
+            } else {
+              pushHistory(); strokeChanged = false;
+              paintCell(cursor.x, cursor.y);
+              if (!strokeChanged) { history.pop(); undoBtn.disabled = history.length === 0; }
+            }
+          } else handled = false;
+          if (handled) { e.preventDefault(); cursorVisible = true; render(); }
+        });
+        board.addEventListener("blur", function () { cursorVisible = false; render(); });
+
+        /* ---------- 调色板 ---------- */
+        var paletteEl = document.getElementById("palette");
+        var swatchEls = [];
+        PALETTE.forEach(function (pair) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "swatch";
+          b.style.background = pair[0];
+          b.setAttribute("aria-label", "颜色：" + pair[1] + " " + pair[0]);
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", function () { setColor(pair[0], false); });
+          paletteEl.appendChild(b);
+          swatchEls.push({ el: b, color: pair[0] });
+        });
+        var customWrap = document.createElement("div");
+        customWrap.className = "custom-wrap";
+        customWrap.innerHTML =
+          '<input type="color" id="customColor" value="#ffcf3f" aria-label="自定义颜色" title="自定义颜色" />';
+        paletteEl.appendChild(customWrap);
+        var customInput = customWrap.querySelector("input");
+        customInput.addEventListener("input", function () { setColor(customInput.value, true); });
+
+        function setColor(color, fromCustomOrPicker) {
+          currentColor = color.toLowerCase();
+          document.getElementById("currentSwatch").style.background = currentColor;
+          document.getElementById("currentHex").textContent = currentColor.toUpperCase();
+          var matched = false;
+          swatchEls.forEach(function (s) {
+            var on = s.color === currentColor;
+            if (on) matched = true;
+            s.el.setAttribute("aria-pressed", String(on));
+          });
+          customWrap.classList.toggle("selected", !matched);
+          if (!fromCustomOrPicker || !matched) customInput.value = currentColor;
+          if (tool === "eraser") setTool("brush");
+        }
+
+        /* ---------- 画布大小 ---------- */
+        var sizeBtns = document.querySelectorAll(".sizes button");
+        for (var si = 0; si < sizeBtns.length; si++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              var next = parseInt(btn.getAttribute("data-size"), 10);
+              if (next === size) return;
+              pushHistory();
+              var nextCells = blankCells(next);
+              var cropped = 0;
+              for (var y = 0; y < size; y++) {
+                for (var x = 0; x < size; x++) {
+                  var v = cells[idx(x, y)];
+                  if (x < next && y < next) nextCells[y * next + x] = v;
+                  else if (v) cropped++;
+                }
+              }
+              size = next;
+              cells = nextCells;
+              cursor.x = Math.min(cursor.x, size - 1);
+              cursor.y = Math.min(cursor.y, size - 1);
+              syncSizeButtons();
+              render();
+              toast(cropped > 0
+                ? "已切换到 " + next + "×" + next + "，画保留了，超出边缘的 " + cropped + " 格被裁掉（可撤销）"
+                : "已切换到 " + next + "×" + next + "，原来的画都保留着");
+            });
+          })(sizeBtns[si]);
+        }
+
+        /* ---------- 清空 ---------- */
+        var overlay = document.getElementById("clearOverlay");
+        document.getElementById("clearBtn").addEventListener("click", function () {
+          overlay.classList.add("open");
+          document.getElementById("clearCancel").focus();
+        });
+        function closeOverlay() { overlay.classList.remove("open"); }
+        document.getElementById("clearCancel").addEventListener("click", closeOverlay);
+        overlay.addEventListener("click", function (e) { if (e.target === overlay) closeOverlay(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && overlay.classList.contains("open")) closeOverlay();
+        });
+        document.getElementById("clearConfirm").addEventListener("click", function () {
+          pushHistory();
+          cells = blankCells(size);
+          closeOverlay();
+          document.getElementById("boardHint").textContent =
+            "空白画布，轮到你了。手指按住滑动就能连着涂，画完记得保存成图片。";
+          render();
+          toast("清空啦，开始你的大作吧");
+        });
+
+        /* ---------- 示例载入 ---------- */
+        var examplesEl = document.getElementById("examples");
+        EXAMPLES.forEach(function (ex) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-label", "载入示例：" + ex.name);
+          var preview = document.createElement("canvas");
+          preview.width = 64; preview.height = 64;
+          var pctx = preview.getContext("2d");
+          pctx.fillStyle = "#ffffff";
+          pctx.fillRect(0, 0, 64, 64);
+          var data = exampleCells(ex);
+          for (var y = 0; y < 16; y++) {
+            for (var x = 0; x < 16; x++) {
+              var c = data[y * 16 + x];
+              if (c) { pctx.fillStyle = c; pctx.fillRect(x * 4, y * 4, 4, 4); }
+            }
+          }
+          var label = document.createElement("span");
+          label.textContent = ex.name;
+          btn.appendChild(preview);
+          btn.appendChild(label);
+          btn.addEventListener("click", function () {
+            pushHistory();
+            size = 16;
+            cells = exampleCells(ex);
+            syncSizeButtons();
+            setTool("brush");
+            document.getElementById("boardHint").textContent =
+              "这是示例「" + ex.name + "」，改它、或者清空自己画。手指按住滑动就能连着涂。";
+            render();
+            toast("已载入「" + ex.name + "」，随便改，改坏了能撤销");
+          });
+          examplesEl.appendChild(btn);
+        });
+
+        /* ---------- 导出 PNG ---------- */
+        document.getElementById("downloadBtn").addEventListener("click", function () {
+          var scale = Math.ceil(1024 / size);
+          var px = size * scale;
+          var out = document.createElement("canvas");
+          out.width = px; out.height = px;
+          var octx = out.getContext("2d");
+          octx.fillStyle = "#ffffff";
+          octx.fillRect(0, 0, px, px);
+          for (var y = 0; y < size; y++) {
+            for (var x = 0; x < size; x++) {
+              var c = cells[idx(x, y)];
+              if (c) {
+                octx.fillStyle = c;
+                octx.fillRect(x * scale, y * scale, scale, scale);
+              }
+            }
+          }
+          if (document.getElementById("gridToggle").checked) {
+            octx.strokeStyle = "rgba(60, 48, 20, 0.18)";
+            octx.lineWidth = Math.max(1, Math.round(scale / 16));
+            octx.beginPath();
+            for (var i = 1; i < size; i++) {
+              octx.moveTo(i * scale, 0); octx.lineTo(i * scale, px);
+              octx.moveTo(0, i * scale); octx.lineTo(px, i * scale);
+            }
+            octx.stroke();
+          }
+          var now = new Date();
+          function pad(n) { return (n < 10 ? "0" : "") + n; }
+          var name = "像素画-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) +
+            "-" + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + ".png";
+          function save(url) {
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            toast("保存好啦，去发给朋友吧");
+          }
+          if (out.toBlob) {
+            out.toBlob(function (blob) {
+              if (!blob) { save(out.toDataURL("image/png")); return; }
+              var url = URL.createObjectURL(blob);
+              save(url);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            }, "image/png");
+          } else {
+            save(out.toDataURL("image/png"));
+          }
+        });
+
+        /* ---------- 初始：载入奶蛙 ---------- */
+        cells = exampleCells(EXAMPLES[0]);
+        setColor("#ffcf3f", true);
+        render();
+      })();
+    </script>
+  </body>
+</html>
