@@ -33,7 +33,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <main class="card">
 <div class="sub">舍不得捏碎的脆皮，放心捏</div>
 <div class="stage" id="stage"><canvas id="cv"></canvas></div>
-<div class="hint" id="hint">点一点，捏捏脆皮</div>
+<div class="hint" id="hint">点一点，或划一划，捏捏脆皮</div>
 <div class="foot">
 <div class="dots" id="dots"></div>
 <div class="nav"><button class="ghost" id="prev" aria-label="上一款">‹</button><button class="ghost" id="reset">重捏</button><button class="ghost" id="next" aria-label="下一款">›</button></div>
@@ -43,17 +43,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <script>
 "use strict";
 const FLAVORS=[
-{name:"脆皮巧克力",file:"ball-choco.jpg",core:["#f3d9b8","#d9a05f","#a96a35"],crumb:"#5a3418",desc:"牛奶巧克力脆壳，敲起来咚咚响。点几下裂纹会从指尖长开，爆开是软糯的焦糖奶芯，趁热揉一揉最解压。"},
-{name:"脆皮草莓",file:"ball-strawberry.jpg",core:["#ffe3ec","#ffb3c9","#f2769b"],crumb:"#d94f7d",desc:"粉粉的草莓脆壳带着籽粒，捏碎是酸甜的草莓奶芯。舍不得捏碎的脆皮，在这里放心捏。"},
-{name:"脆皮抹茶",file:"ball-matcha.jpg",core:["#eef3d8","#c4d69a","#7d9b57"],crumb:"#55703a",desc:"抹茶脆壳撒着细粉，微苦清香。裂开以后是绵密的抹茶奶芯，越揉越顺滑。"},
-{name:"脆皮咸蛋黄",file:"ball-yolk.jpg",core:["#fff0c2","#ffc95e","#f08c1e"],crumb:"#d97a16",desc:"金黄的咸蛋黄脆壳，油润出沙。捏爆的瞬间流心淌出来，是五款里最馋人的一颗。"},
-{name:"脆皮水蜜桃",file:"ball-peach.jpg",core:["#fff1e2","#ffd3b3","#ff9d7a"],crumb:"#e87a5a",desc:"水蜜桃的粉白脆壳，带着一层薄薄的果粉。爆开是清甜的桃子软芯，捏完手都香了。"}];
+{name:"脆皮巧克力",file:"ball-choco.jpg",crush:"crush-choco.jpg",crumb:"#5a3418",desc:"牛奶巧克力脆壳，敲起来咚咚响。点一点、划一划，脆壳从指尖碎开，露出软糯的巧克力芯，越捏越解压。"},
+{name:"脆皮草莓",file:"ball-strawberry.jpg",crush:"crush-strawberry.jpg",crumb:"#d94f7d",desc:"粉粉的草莓脆壳带着籽粒，捏碎是酸甜的草莓奶芯。舍不得捏碎的脆皮，在这里放心捏。"},
+{name:"脆皮抹茶",file:"ball-matcha.jpg",crush:"crush-matcha.jpg",crumb:"#55703a",desc:"抹茶脆壳撒着细粉，微苦清香。碎开以后是绵密的抹茶奶芯，越捏越顺滑。"},
+{name:"脆皮咸蛋黄",file:"ball-yolk.jpg",crush:"crush-yolk.jpg",crumb:"#d97a16",desc:"金黄的咸蛋黄脆壳，油润出沙。捏碎的瞬间流心露出来，是五款里最馋人的一颗。"},
+{name:"脆皮水蜜桃",file:"ball-peach.jpg",crush:"crush-peach.jpg",crumb:"#e87a5a",desc:"水蜜桃的粉白脆壳，带着一层薄薄的果粉。碎开是清甜的桃子软芯，捏完手都香了。"}];
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),stage=document.getElementById("stage");
 const titleEl=document.getElementById("title"),hintEl=document.getElementById("hint"),dotsEl=document.getElementById("dots");
-let W=0,H=0,DPR=1,idx=0,img=null,imgReady=false,hits=0,need=6,burst=false,cracks=[],crumbs=[],drips=[];
-let squash=0,squashV=0,coreSquash=0,coreV=0,burstT=0,last=performance.now(),audio=null;
+const mask=document.createElement("canvas"),mctx=mask.getContext("2d");
+const layer=document.createElement("canvas"),lctx=layer.getContext("2d");
+let W=0,H=0,DPR=1,idx=0,img=null,crushImg=null,imgReady=false,cracks=[],crumbs=[];
+let last=performance.now(),audio=null,switchToken=0;
 FLAVORS.forEach((f,i)=>{const b=document.createElement("button");b.className="dot";b.setAttribute("aria-label",f.name);b.onclick=()=>switchTo(i);dotsEl.appendChild(b);});
-function resize(){const r=stage.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+function resize(){const r=stage.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);
+ const oldW=mask.width,oldH=mask.height;let keep=null;
+ if(oldW&&oldH){keep=document.createElement("canvas");keep.width=oldW;keep.height=oldH;keep.getContext("2d").drawImage(mask,0,0);}
+ W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+ mask.width=W*DPR;mask.height=H*DPR;mctx.setTransform(DPR,0,0,DPR,0,0);
+ layer.width=W*DPR;layer.height=H*DPR;lctx.setTransform(DPR,0,0,DPR,0,0);
+ if(keep)mctx.drawImage(keep,0,0,oldW,oldH,0,0,W,H);}
 addEventListener("resize",resize);
 async function loadImg(url){const im=new Image();
  try{const buf=await(await fetch(url)).arrayBuffer();const u=new Uint8Array(buf);let blob;
@@ -65,39 +73,39 @@ async function loadImg(url){const im=new Image();
   im.src=URL.createObjectURL(blob);
  }catch(e){im.src=url;}
  return new Promise(res=>{im.onload=()=>res(im);im.onerror=()=>res(im);});}
-async function switchTo(i){idx=(i+FLAVORS.length)%FLAVORS.length;const f=FLAVORS[idx];
+async function switchTo(i){idx=(i+FLAVORS.length)%FLAVORS.length;const f=FLAVORS[idx],tk=++switchToken;
  titleEl.textContent="捏一捏"+f.name;document.title="捏一捏"+f.name;
  [...dotsEl.children].forEach((d,j)=>d.classList.toggle("on",j===idx));
- resetState();imgReady=false;hintEl.textContent="点一点，捏捏脆皮";
- img=await loadImg(f.file);imgReady=true;}
-function resetState(){hits=0;need=5+Math.floor(Math.random()*4);burst=false;burstT=0;cracks=[];crumbs=[];drips=[];squash=0;squashV=0;coreSquash=0;coreV=0;}
+ resetState();imgReady=false;hintEl.textContent="点一点，或划一划，捏捏脆皮";
+ const pair=await Promise.all([loadImg(f.file),loadImg(f.crush)]);
+ if(tk!==switchToken)return;
+ img=pair[0];crushImg=pair[1];imgReady=true;}
+function resetState(){cracks=[];crumbs=[];
+ if(mask.width){mctx.save();mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,mask.width,mask.height);mctx.restore();}}
 function ballGeom(){return{cx:W/2,cy:H*0.54,r:Math.min(W,H)*0.335};}
-function coverRect(){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;return{x:(W-w)/2,y:(H-h)/2,w,h};}
-function drawImageSquashed(){const g=ballGeom(),r=coverRect();ctx.save();
- ctx.translate(g.cx,g.cy+g.r);ctx.scale(1+squash*0.55,1-squash);ctx.translate(-g.cx,-(g.cy+g.r));
- ctx.drawImage(img,r.x,r.y,r.w,r.h);ctx.restore();}
-function drawCore(){const g=ballGeom(),f=FLAVORS[idx];
- const rx=g.r*0.86*(1+coreSquash*0.5),ry=g.r*0.78*(1-coreSquash);
- const grad=ctx.createRadialGradient(g.cx-rx*0.35,g.cy-ry*0.45,10,g.cx,g.cy,rx*1.15);
- grad.addColorStop(0,f.core[0]);grad.addColorStop(0.55,f.core[1]);grad.addColorStop(1,f.core[2]);
- ctx.save();ctx.shadowColor="rgba(90,50,20,.35)";ctx.shadowBlur=24;ctx.shadowOffsetY=12;
- ctx.beginPath();ctx.ellipse(g.cx,g.cy+6,rx,ry,0,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();ctx.restore();
- ctx.save();ctx.globalAlpha=.5;ctx.fillStyle="#fff";
- ctx.beginPath();ctx.ellipse(g.cx-rx*0.38,g.cy-ry*0.42,rx*0.28,ry*0.15,-0.6,0,Math.PI*2);ctx.fill();ctx.restore();
- ctx.fillStyle=f.core[1];
- for(const d of drips){const len=d.len*Math.min(1,burstT*1.4);
-  ctx.beginPath();ctx.ellipse(d.x,d.y+len/2,d.w,len/2+4,0,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(d.x,d.y+len,d.w*0.95,0,Math.PI*2);ctx.fill();}}
-function drawSplit(){const g=ballGeom(),r=coverRect();
- const t=Math.min(1,burstT),ease=1-Math.pow(1-t,3);
- for(const side of[-1,1]){ctx.save();ctx.beginPath();
-  if(side<0)ctx.rect(0,0,g.cx,H);else ctx.rect(g.cx,0,W-g.cx,H);
-  ctx.clip();ctx.translate(g.cx,g.cy+g.r*0.7);ctx.rotate(side*0.16*ease);
-  ctx.translate(side*g.r*0.42*ease,g.r*0.10*ease);ctx.translate(-g.cx,-(g.cy+g.r*0.7));
-  ctx.drawImage(img,r.x,r.y,r.w,r.h);ctx.restore();}}
+function coverRect(im){const s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;return{x:(W-w)/2,y:(H-h)/2,w,h};}
+function insideBall(x,y,pad){const g=ballGeom();
+ return Math.hypot(x-g.cx,(y-g.cy)/0.95)<=g.r*(pad||1.04);}
+function stamp(x,y,r){ /* 不规则羽化斑点：多圈抖动圆叠出参差边缘 */
+ const blobs=7;
+ for(let i=0;i<blobs;i++){const a=Math.random()*Math.PI*2,d=i?r*(0.25+Math.random()*0.45):0;
+  const bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d*0.92,br=r*(i?0.45+Math.random()*0.4:0.78);
+  const grad=mctx.createRadialGradient(bx,by,br*0.15,bx,by,br);
+  grad.addColorStop(0,"rgba(255,255,255,1)");
+  grad.addColorStop(0.72,"rgba(255,255,255,0.92)");
+  grad.addColorStop(1,"rgba(255,255,255,0)");
+  mctx.fillStyle=grad;mctx.beginPath();mctx.arc(bx,by,br,0,Math.PI*2);mctx.fill();}}
+function drawScene(){const r=coverRect(img);ctx.drawImage(img,r.x,r.y,r.w,r.h);
+ if(crushImg&&crushImg.width){const cr=coverRect(crushImg);
+  lctx.save();lctx.setTransform(1,0,0,1,0,0);lctx.clearRect(0,0,layer.width,layer.height);lctx.restore();
+  lctx.globalCompositeOperation="source-over";lctx.drawImage(crushImg,cr.x,cr.y,cr.w,cr.h);
+  lctx.globalCompositeOperation="destination-in";
+  lctx.drawImage(mask,0,0,mask.width,mask.height,0,0,W,H);
+  lctx.globalCompositeOperation="source-over";
+  ctx.drawImage(layer,0,0,layer.width,layer.height,0,0,W,H);}}
 function drawCracks(){for(const c of cracks){for(const pass of[0,1]){ctx.save();
- ctx.strokeStyle=pass?"rgba(255,240,220,.75)":"rgba(40,20,8,.85)";
- ctx.lineWidth=pass?1:2.4;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.strokeStyle=pass?"rgba(255,240,220,.7)":"rgba(40,20,8,.8)";
+ ctx.lineWidth=pass?1:2.2;ctx.lineJoin="round";ctx.lineCap="round";
  ctx.translate(pass?1.2:0,pass?1.2:0);ctx.beginPath();
  c.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
  ctx.stroke();ctx.restore();}}}
@@ -106,71 +114,74 @@ function drawCrumbs(dt){const f=FLAVORS[idx];crumbs=crumbs.filter(c=>c.y<H+20);
   ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);ctx.fillStyle=f.crumb;ctx.globalAlpha=.92;
   ctx.beginPath();ctx.moveTo(-c.s,0);ctx.lineTo(0,-c.s*0.7);ctx.lineTo(c.s,c.s*0.4);ctx.lineTo(-c.s*0.3,c.s);ctx.closePath();ctx.fill();ctx.restore();}}
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
- squashV+=(-squash*180-squashV*9)*dt;squash+=squashV*dt;
- coreV+=(-coreSquash*140-coreV*8)*dt;coreSquash+=coreV*dt;
- if(burst)burstT+=dt*1.6;
  ctx.clearRect(0,0,W,H);
- if(imgReady&&img){if(burst){drawCore();drawSplit();}else{drawImageSquashed();drawCracks();}}
+ if(imgReady&&img&&img.width){drawScene();drawCracks();}
  else{ctx.fillStyle="#8a7762";ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText("正在端上来…",W/2,H/2);}
  drawCrumbs(dt);requestAnimationFrame(frame);}
 function ensureAudio(){if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
  if(audio&&audio.state==="suspended")audio.resume();}
-function crackSound(big){if(!audio)return;const t=audio.currentTime,n=big?7:4;
+function crackSound(big){if(!audio)return;const t=audio.currentTime,n=big?5:3;
  for(let i=0;i<n;i++){const dur=0.03+Math.random()*0.05,buf=audio.createBuffer(1,audio.sampleRate*dur,audio.sampleRate);
   const d=buf.getChannelData(0);
   for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,1.6);
   const src=audio.createBufferSource();src.buffer=buf;
   const bp=audio.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800+Math.random()*2600;bp.Q.value=1.1;
-  const gn=audio.createGain();gn.gain.value=(big?0.5:0.32)/(i*0.55+1);
-  src.connect(bp).connect(gn).connect(audio.destination);src.start(t+i*(0.018+Math.random()*0.03));}}
-function squishSound(){if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),gn=audio.createGain();
- o.type="sine";o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(120,t+0.16);
- gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(0.22,t+0.03);
- gn.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
- o.connect(gn).connect(audio.destination);o.start(t);o.stop(t+0.22);}
+  const gn=audio.createGain();gn.gain.value=(big?0.42:0.3)/(i*0.55+1);
+  src.connect(bp).connect(gn).connect(audio.destination);src.start(t+i*(0.016+Math.random()*0.026));}}
 function vibrate(p){if(navigator.vibrate)navigator.vibrate(p);}
-function addCrack(x,y){const g=ballGeom(),branches=2+Math.floor(Math.random()*3);
+function addCrack(x,y,scale){const g=ballGeom(),branches=2+Math.floor(Math.random()*3);
  for(let b=0;b<branches;b++){let ang=Math.random()*Math.PI*2,px=x,py=y;const pts=[[px,py]];
-  const segs=4+Math.floor(Math.random()*5);
+  const segs=3+Math.floor(Math.random()*4);
   for(let s=0;s<segs;s++){ang+=(Math.random()-0.5)*1.1;
-   const len=g.r*(0.14+Math.random()*0.2);px+=Math.cos(ang)*len;py+=Math.sin(ang)*len*0.92;
+   const len=g.r*(0.1+Math.random()*0.16)*(scale||1);px+=Math.cos(ang)*len;py+=Math.sin(ang)*len*0.92;
    const dx=px-g.cx,dy=(py-g.cy)/0.95,dist=Math.hypot(dx,dy);
    if(dist>g.r*0.98){px=g.cx+dx/dist*g.r*0.98;py=g.cy+dy/dist*g.r*0.93;pts.push([px,py]);break;}
    pts.push([px,py]);}
-  cracks.push({pts});}}
+  cracks.push({pts});}
+ if(cracks.length>90)cracks.splice(0,cracks.length-90);}
 function spawnCrumbs(x,y,n,spread){for(let i=0;i<n;i++)crumbs.push({x,y,
- vx:(Math.random()-0.5)*spread,vy:-60-Math.random()*180,s:2.5+Math.random()*5,
- rot:Math.random()*6.3,vr:(Math.random()-0.5)*14});}
-function hit(x,y){ensureAudio();const g=ballGeom();
- if(Math.hypot(x-g.cx,(y-g.cy)/0.95)>g.r*1.06)return;
- if(burst){coreSquash=Math.min(0.22,coreSquash+0.16);coreV+=2.2;
-  squishSound();vibrate(12);spawnCrumbs(x,y,3,120);return;}
- hits++;squash=Math.min(0.16,squash+0.11);squashV+=2.6;
- addCrack(x,y);spawnCrumbs(x,y,10,300);
- if(hits>=need){burst=true;burstT=0;
-  drips=[-0.45,-0.15,0.18,0.48].map(k=>({x:g.cx+k*g.r,y:g.cy+g.r*0.55,w:5+Math.random()*5,len:g.r*(0.22+Math.random()*0.3)}));
-  spawnCrumbs(g.cx,g.cy,42,520);crackSound(true);vibrate([30,40,60]);
-  hintEl.textContent="爆开啦，再点点软芯";
- }else{crackSound(false);vibrate(18);
-  hintEl.textContent=hits>=need-2?"快裂开了，再捏一下":"咔嚓，再点一点";}}
-let downPos=null,downTime=0;
-stage.addEventListener("pointerdown",e=>{const r=stage.getBoundingClientRect();
- downPos=[e.clientX-r.left,e.clientY-r.top];downTime=performance.now();});
-stage.addEventListener("pointerup",e=>{if(!downPos)return;const r=stage.getBoundingClientRect();
- const x=e.clientX-r.left,y=e.clientY-r.top,dx=x-downPos[0],dy=y-downPos[1];downPos=null;
- if(Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.6){switchTo(idx+(dx<0?1:-1));return;}
- if(performance.now()-downTime<600)hit(x,y);});
-stage.addEventListener("pointercancel",()=>downPos=null);
+ vx:(Math.random()-0.5)*spread,vy:-50-Math.random()*160,s:2.5+Math.random()*5,
+ rot:Math.random()*6.3,vr:(Math.random()-0.5)*14});
+ if(crumbs.length>260)crumbs.splice(0,crumbs.length-260);}
+function crushAt(x,y,r,big){if(!imgReady||!insideBall(x,y))return false;
+ stamp(x,y,r);addCrack(x,y,big?1:0.7);spawnCrumbs(x,y,big?12:5,big?320:220);
+ return true;}
+let down=false,lastPos=null,moved=0,lastSound=0,lastVib=0;
+function pos(e){const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+stage.addEventListener("pointerdown",e=>{e.preventDefault();ensureAudio();
+ try{stage.setPointerCapture(e.pointerId);}catch(err){}
+ down=true;moved=0;lastPos=pos(e);
+ const g=ballGeom();
+ if(crushAt(lastPos[0],lastPos[1],g.r*0.42,true)){crackSound(true);vibrate(20);
+  lastSound=performance.now();lastVib=lastSound;
+  hintEl.textContent="咔嚓，划一划碎得更多";}});
+stage.addEventListener("pointermove",e=>{if(!down||!lastPos)return;e.preventDefault();
+ const p=pos(e),dx=p[0]-lastPos[0],dy=p[1]-lastPos[1],dist=Math.hypot(dx,dy);
+ if(dist<3)return;
+ const g=ballGeom(),steps=Math.max(1,Math.floor(dist/7));let hitAny=false;
+ for(let i=1;i<=steps;i++){const x=lastPos[0]+dx*i/steps,y=lastPos[1]+dy*i/steps;
+  if(insideBall(x,y)){stamp(x,y,g.r*0.3);hitAny=true;}}
+ if(hitAny){moved+=dist;
+  if(Math.random()<0.55)addCrack(p[0],p[1],0.7);
+  spawnCrumbs(p[0],p[1],3,200);
+  const now=performance.now();
+  if(now-lastSound>75){crackSound(false);lastSound=now;}
+  if(now-lastVib>110){vibrate(10);lastVib=now;}
+  hintEl.textContent="划到哪，碎到哪";}
+ lastPos=p;});
+function endPointer(){down=false;lastPos=null;}
+stage.addEventListener("pointerup",endPointer);
+stage.addEventListener("pointercancel",endPointer);
 document.getElementById("prev").onclick=()=>switchTo(idx-1);
 document.getElementById("next").onclick=()=>switchTo(idx+1);
-document.getElementById("reset").onclick=()=>{resetState();hintEl.textContent="点一点，捏捏脆皮";};
+document.getElementById("reset").onclick=()=>{resetState();hintEl.textContent="点一点，或划一划，捏捏脆皮";};
 const overlay=document.getElementById("overlay");
 document.getElementById("openDetail").onclick=()=>{
  document.getElementById("dTitle").textContent=FLAVORS[idx].name;
  document.getElementById("dText").textContent=FLAVORS[idx].desc;
  overlay.classList.add("show");};
 document.getElementById("again").onclick=()=>{overlay.classList.remove("show");
- resetState();hintEl.textContent="点一点，捏捏脆皮";};
+ resetState();hintEl.textContent="点一点，或划一划，捏捏脆皮";};
 overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("show");});
 resize();switchTo(0);requestAnimationFrame(frame);
 </script></body></html>
