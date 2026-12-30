@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>奶蛙捏捏</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    overscroll-behavior: none;
+    font-family: ui-rounded, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    background: #fff6df;
+  }
+  #stage { position: fixed; inset: 0; touch-action: none; display: block; cursor: pointer; }
+  .ui { position: fixed; z-index: 5; }
+  #stats {
+    top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
+    display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
+  }
+  .pill {
+    background: rgba(255,255,255,.72); backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(255,255,255,.9);
+    box-shadow: 0 4px 14px rgba(160,110,20,.14);
+    border-radius: 999px; padding: 7px 13px;
+    font-size: 14px; font-weight: 700; color: #7a5a12; line-height: 1;
+    display: flex; align-items: center; gap: 6px; min-height: 34px;
+  }
+  .pill b { font-size: 17px; color: #e8890c; font-variant-numeric: tabular-nums; }
+  #tools {
+    top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px;
+    display: flex; gap: 8px;
+  }
+  .icon-btn {
+    width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.9);
+    background: rgba(255,255,255,.72); backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(160,110,20,.14);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    color: #7a5a12; transition: transform .12s ease, opacity .12s ease;
+  }
+  .icon-btn:active { transform: scale(.9); }
+  .icon-btn.off { opacity: .38; }
+  .icon-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #skins {
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 16px);
+    display: flex; gap: 8px; padding: 6px;
+    background: rgba(255,255,255,.6); backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255,255,255,.9); border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(160,110,20,.16);
+  }
+  .skin-btn {
+    border: none; background: transparent; cursor: pointer;
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 15px; border-radius: 999px; min-height: 40px;
+    font: inherit; font-size: 15px; font-weight: 700; color: #8a6d2f; white-space: nowrap;
+    transition: background .15s ease, color .15s ease, transform .12s ease;
+  }
+  .skin-btn:active { transform: scale(.94); }
+  .skin-btn .dot {
+    width: 18px; height: 18px; border-radius: 50% 50% 46% 46%;
+    box-shadow: inset -3px -4px 0 rgba(0,0,0,.10), inset 2px 3px 0 rgba(255,255,255,.55);
+    flex: none;
+  }
+  .skin-btn.active { background: #fff; color: #5c430a; box-shadow: 0 3px 10px rgba(160,110,20,.18); }
+  #hint {
+    left: 50%; transform: translateX(-50%);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 78px);
+    font-size: 15px; font-weight: 700; color: rgba(122,90,18,.75);
+    text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    pointer-events: none; white-space: nowrap;
+    transition: opacity .6s ease;
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-5px); } }
+  #toast {
+    left: 50%; top: calc(env(safe-area-inset-top, 0px) + 68px);
+    transform: translateX(-50%) translateY(-14px) scale(.9);
+    background: #fff; color: #b96a00; font-size: 17px; font-weight: 800;
+    padding: 11px 22px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(200,120,10,.28);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  @media (prefers-reduced-motion: reduce) { #hint { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="ui" id="stats">
+  <div class="pill">捏了 <b id="count">0</b> 次</div>
+  <div class="pill">最大凹陷 <b id="maxdent">0%</b></div>
+</div>
+
+<div class="ui" id="tools">
+  <button class="icon-btn" id="btn-sound" aria-label="音效开关">
+    <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+  </button>
+  <button class="icon-btn" id="btn-vibe" aria-label="震动开关">
+    <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4.5 8v8M19.5 8v8M2 10.5v3M22 10.5v3"/></svg>
+  </button>
+</div>
+
+<div class="ui" id="toast"></div>
+<div class="ui" id="hint">按住奶蛙捏一捏，拖一拖试试</div>
+
+<div class="ui" id="skins">
+  <button class="skin-btn active" data-skin="0"><span class="dot" style="background:#ffd83d"></span>原味</button>
+  <button class="skin-btn" data-skin="1"><span class="dot" style="background:#ff9fb6"></span>草莓</button>
+  <button class="skin-btn" data-skin="2"><span class="dot" style="background:#93cf6b"></span>抹茶</button>
+</div>
+
+<script>
+"use strict";
+/* ================= 奶蛙捏捏 =================
+   软体手感：网格顶点弹簧模拟（形状记忆弹簧 + 邻居耦合弹簧），
+   按压时目标形变 = 向内凹陷 + 边缘肉感隆起 + 整体挤压，
+   松手后低阻尼回弹带过冲晃动（jelly）。绘制为矢量轮廓，
+   所有控制点按网格位移场双线性采样变形。 */
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const countEl = document.getElementById('count');
+const maxDentEl = document.getElementById('maxdent');
+const hintEl = document.getElementById('hint');
+const toastEl = document.getElementById('toast');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 皮肤 ---------- */
+const SKINS = [
+  { name:'原味', body:'#ffd83d', bodyHi:'#ffe873', shade:'#f2b41c', line:'#d99a06',
+    belly:'#fff3d6', bellyLine:'#f0d9a0', hand:'#6b5a23', iris:'#3f9e4d',
+    bgTop:'#fff9e6', bgBot:'#ffe6c7', bubble:'rgba(255,205,80,.20)' },
+  { name:'草莓', body:'#ff9fb6', bodyHi:'#ffbccb', shade:'#f97b9b', line:'#e05d82',
+    belly:'#fff0f3', bellyLine:'#f6c3cf', hand:'#7a4a3a', iris:'#3f9e4d',
+    bgTop:'#fff3f6', bgBot:'#ffdfe9', bubble:'rgba(255,150,180,.20)' },
+  { name:'抹茶', body:'#93cf6b', bodyHi:'#b2e08d', shade:'#6fb44a', line:'#57963a',
+    belly:'#f4fbea', bellyLine:'#cfe6b2', hand:'#4e5d2a', iris:'#2f7d3c',
+    bgTop:'#f4fbee', bgBot:'#dff2cd', bubble:'rgba(140,205,100,.20)' },
+];
+let skinIdx = 0;
+// 当前颜色（向目标皮肤平滑过渡）
+const cur = {};
+function hexRgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+for (const k in SKINS[0]) if (k!=='name' && k!=='bubble') cur[k] = hexRgb(SKINS[0][k]);
+cur.bubble = SKINS[0].bubble;
+function col(key, a){
+  const c = cur[key];
+  return a===undefined ? `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`
+                       : `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+}
+function updateSkinColors(dt){
+  const t = SKINS[skinIdx], k = Math.min(1, dt*7);
+  for (const key in cur){
+    if (key==='bubble'){ cur.bubble = t.bubble; continue; }
+    const tc = hexRgb(t[key]);
+    for (let i=0;i<3;i++) cur[key][i] += (tc[i]-cur[key][i])*k;
+  }
+}
+
+/* ---------- 奶蛙几何（单位空间，原点=身体中心） ---------- */
+const BODY = { hw:150, hh:175 };          // 身体半宽/半高
+const FACE = { x:0, y:-58 };              // 脸中心
+const EYE = { dx:54, y:-80, r:24 };
+const MOUTH = { y:-40 };
+const BELLY = { y:64, rx:90, ry:98 };
+
+function bodyOutline(){
+  // 梨形：上窄下宽，底部微平
+  const pts = [], N = 72;
+  for (let i=0;i<N;i++){
+    const th = (i/N)*Math.PI*2;
+    const cx = Math.cos(th), sy = Math.sin(th); // sy=-1 顶部
+    let w = 1 - 0.20*Math.pow(Math.max(0,-sy),2.2) + 0.05*Math.max(0,sy);
+    let x = cx * BODY.hw * w;
+    let y = sy * BODY.hh;
+    if (y > BODY.hh*0.86) y = BODY.hh*0.86 + (y-BODY.hh*0.86)*0.55; // 压平底部
+    pts.push([x,y]);
+  }
+  return pts;
+}
+const OUTLINE = bodyOutline();
+const BELLY_PTS = [];
+for (let i=0;i<48;i++){
+  const th = (i/48)*Math.PI*2;
+  BELLY_PTS.push([Math.cos(th)*BELLY.rx, BELLY.y + Math.sin(th)*BELLY.ry]);
+}
+// 手臂：肩→手 的采样点（左/右镜像）
+function armPts(side){
+  const p0=[side*118,-6], p1=[side*168,38], p2=[side*172,104];
+  const pts=[];
+  for (let i=0;i<=14;i++){
+    const t=i/14, a=(1-t)*(1-t), b=2*(1-t)*t, c=t*t;
+    pts.push([a*p0[0]+b*p1[0]+c*p2[0], a*p0[1]+b*p1[1]+c*p2[1]]);
+  }
+  return pts;
+}
+const ARM_L = armPts(-1), ARM_R = armPts(1);
+const HAND = { dx:172, y:112, rx:21, ry:25 };
+const LEG = { dx:74, top:148, footY:196 };
+const FOOT = { dx:88, y:202, rx:37, ry:17 };
+
+/* ---------- 软体网格 ---------- */
+const GRID = { x0:-225, x1:225, y0:-205, y1:240, nx:17, ny:17 };
+const NV = GRID.nx*GRID.ny;
+const restX=new Float32Array(NV), restY=new Float32Array(NV);
+const posX=new Float32Array(NV), posY=new Float32Array(NV);
+const velX=new Float32Array(NV), velY=new Float32Array(NV);
+const tgtX=new Float32Array(NV), tgtY=new Float32Array(NV);
+for (let j=0;j<GRID.ny;j++) for (let i=0;i<GRID.nx;i++){
+  const n=j*GRID.nx+i;
+  restX[n]=posX[n]=tgtX[n]=GRID.x0+(GRID.x1-GRID.x0)*i/(GRID.nx-1);
+  restY[n]=posY[n]=tgtY[n]=GRID.y0+(GRID.y1-GRID.y0)*j/(GRID.ny-1);
+}
+// 位移场采样（双线性）
+function sampleDisp(x,y,out){
+  const fx=(x-GRID.x0)/(GRID.x1-GRID.x0)*(GRID.nx-1);
+  const fy=(y-GRID.y0)/(GRID.y1-GRID.y0)*(GRID.ny-1);
+  const ix=Math.max(0,Math.min(GRID.nx-2,Math.floor(fx)));
+  const iy=Math.max(0,Math.min(GRID.ny-2,Math.floor(fy)));
+  const tx=Math.max(0,Math.min(1,fx-ix)), ty=Math.max(0,Math.min(1,fy-iy));
+  const a=iy*GRID.nx+ix, b=a+1, c=a+GRID.nx, d=c+1;
+  const w00=(1-tx)*(1-ty), w10=tx*(1-ty), w01=(1-tx)*ty, w11=tx*ty;
+  out[0]=(posX[a]-restX[a])*w00+(posX[b]-restX[b])*w10+(posX[c]-restX[c])*w01+(posX[d]-restX[d])*w11;
+  out[1]=(posY[a]-restY[a])*w00+(posY[b]-restY[b])*w10+(posY[c]-restY[c])*w01+(posY[d]-restY[d])*w11;
+  return out;
+}
+const _d=[0,0];
+function deform(x,y){ sampleDisp(x,y,_d); return [x+_d[0], y+_d[1]]; }
+
+/* ---------- 按压状态 ---------- */
+const presses = new Map(); // pointerId -> {x,y,tx,ty,depth,counted,pressure}
+let squeezeCount = 0, maxDent = 0;
+let soundOn = true, vibeOn = true;
+let pointerHover = null; // {x,y} 单位空间，供瞳孔跟随
+
+const MILESTONES = {
+  10:'捏满 10 次，奶蛙开始软了',
+  25:'25 次！手感上头了吧',
+  50:'50 次！奶蛙已经是你的形状了',
+  100:'100 次！！捏捏大师诞生',
+  200:'200 次，奶蛙表示还能再战',
+  300:'300 次，这手速能上抖音了',
+  500:'500 次！传说中的捏捏之神',
+  1000:'1000 次……奶蛙已升华',
+};
+
+function pressDepthMax(){
+  let m=0; for (const p of presses.values()) m=Math.max(m,p.depth);
+  return m;
+}
+
+/* 目标形变：凹陷（向身体中心陷）+ 隆起环（背离手指鼓）+ 整体挤压 */
+function computeTargets(time){
+  const depthMax = pressDepthMax();
+  const breathe = reducedMotion ? 0 : Math.sin(time*1.7)*0.006*(1-depthMax);
+  // 整体挤压：压得越靠上、越深，身体越扁越宽（脚底锚定）
+  let squash = 0;
+  for (const p of presses.values()){
+    const topness = Math.max(0, Math.min(1, (60-p.y)/260));
+    squash = Math.max(squash, p.depth*(0.35+0.65*topness));
+  }
+  const sx = 1 + 0.085*squash + breathe;
+  const sy = 1 - 0.075*squash + breathe*0.6;
+  const anchorY = 205; // 脚底
+  for (let n=0;n<NV;n++){
+    const rx=restX[n], ry=restY[n];
+    let x = rx*sx;
+    let y = anchorY + (ry-anchorY)*sy;
+    for (const p of presses.values()){
+      const dx=rx-p.x, dy=ry-p.y;
+      const d=Math.hypot(dx,dy)+0.001;
+      const R=102;
+      // 凹陷：高斯权重，方向朝身体中心（压脸脸陷、压头头扁、压肚子肚子缩）
+      const w=Math.exp(-((d/(R*0.92))**2));
+      const cl=Math.hypot(rx,ry-10)+0.001;
+      const cave=p.depth*54*w;
+      x += (-rx/cl)*cave;
+      y += (-(ry-10)/cl)*cave;
+      // 隆起环：手指外圈一圈肉鼓出来
+      const ring=Math.exp(-(((d-R*1.12)/(R*0.52))**2));
+      const bulge=p.depth*17*ring;
+      x += (dx/d)*bulge;
+      y += (dy/d)*bulge;
+    }
+    // 脚部锚定：越靠下形变越小，像站在地上
+    const anchor = Math.max(0, Math.min(1,(ry-150)/70));
+    const keep = 1-anchor*0.82;
+    tgtX[n]=rx+(x-rx)*keep;
+    tgtY[n]=ry+(y-ry)*keep;
+  }
+}
+
+function stepPhysics(dt){
+  const pressed = presses.size>0;
+  // 按住时硬一点跟手，松手低阻尼 -> 过冲晃动
+  const k = pressed?210:125;
+  const kN = 55;
+  const c = pressed?17:4.6;
+  const sub = 3, h = dt/sub;
+  for (let s=0;s<sub;s++){
+    for (let n=0;n<NV;n++){
+      const i=n%GRID.nx, j=(n/GRID.nx)|0;
+      let ax=0, ay=0, cnt=0;
+      if (i>0){ ax+=posX[n-1]; ay+=posY[n-1]; cnt++; }
+      if (i<GRID.nx-1){ ax+=posX[n+1]; ay+=posY[n+1]; cnt++; }
+      if (j>0){ ax+=posX[n-GRID.nx]; ay+=posY[n-GRID.nx]; cnt++; }
+      if (j<GRID.ny-1){ ax+=posX[n+GRID.nx]; ay+=posY[n+GRID.nx]; cnt++; }
+      const accX = k*(tgtX[n]-posX[n]) + kN*(ax/cnt-posX[n]) - c*velX[n];
+      const accY = k*(tgtY[n]-posY[n]) + kN*(ay/cnt-posY[n]) - c*velY[n];
+      velX[n]+=accX*h; velY[n]+=accY*h;
+    }
+    for (let n=0;n<NV;n++){ posX[n]+=velX[n]*h; posY[n]+=velY[n]*h; }
+  }
+}
+
+/* ---------- 音效（WebAudio 合成） ---------- */
+let AC=null, master=null, noiseBuf=null;
+function ensureAudio(){
+  if (AC){ if (AC.state==='suspended') AC.resume(); return; }
+  try{
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = soundOn?0.9:0;
+    master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate*0.5, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }catch(e){ AC=null; }
+}
+function squelch(depth){ // 噗叽：音高下坠 + 湿润噪声
+  if (!AC) return;
+  const t=AC.currentTime;
+  const o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter();
+  o.type='sine';
+  o.frequency.setValueAtTime(300+depth*160,t);
+  o.frequency.exponentialRampToValueAtTime(72,t+0.20);
+  f.type='lowpass'; f.frequency.value=900;
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(0.42*(0.4+depth),t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.24);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t+0.26);
+  const n=AC.createBufferSource(); n.buffer=noiseBuf;
+  const bf=AC.createBiquadFilter(); bf.type='bandpass'; bf.Q.value=1.1;
+  bf.frequency.setValueAtTime(1100,t);
+  bf.frequency.exponentialRampToValueAtTime(280,t+0.16);
+  const ng=AC.createGain();
+  ng.gain.setValueAtTime(0.20*(0.4+depth),t);
+  ng.gain.exponentialRampToValueAtTime(0.001,t+0.18);
+  n.connect(bf).connect(ng).connect(master); n.start(t); n.stop(t+0.2);
+}
+function boing(depth){ // 回弹：上扬 + 颤音衰减
+  if (!AC) return;
+  const t=AC.currentTime;
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type='sine';
+  const base=150+depth*60;
+  o.frequency.setValueAtTime(base,t);
+  o.frequency.exponentialRampToValueAtTime(base*2.9,t+0.11);
+  const lfo=AC.createOscillator(), lg=AC.createGain();
+  lfo.frequency.value=26;
+  lg.gain.setValueAtTime(base*0.55,t);
+  lg.gain.exponentialRampToValueAtTime(1,t+0.34);
+  lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(0.30*(0.35+depth),t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.38);
+  o.connect(g).connect(master);
+  o.start(t); o.stop(t+0.4); lfo.start(t); lfo.stop(t+0.4);
+}
+function popSound(pitch, vol){
+  if (!AC) return;
+  const t=AC.currentTime;
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(pitch,t);
+  o.frequency.exponentialRampToValueAtTime(pitch*1.8,t+0.07);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+  o.connect(g).connect(master); o.start(t); o.stop(t+0.18);
+}
+function vibrate(pattern){ if (vibeOn && navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} }
+
+/* ---------- 粒子 ---------- */
+const particles=[];
+function spawnBurst(x,y,n,kinds){
+  for (let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=60+Math.random()*190;
+    particles.push({ x,y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-130,
+      life:0, ttl:0.9+Math.random()*0.7, size:9+Math.random()*13,
+      rot:Math.random()*Math.PI*2, vr:(Math.random()-0.5)*7,
+      kind:kinds[(Math.random()*kinds.length)|0] });
+  }
+}
+function spawnFloatText(x,y,text){
+  particles.push({ x,y, vx:(Math.random()-0.5)*24, vy:-72, life:0, ttl:0.85,
+    size:21, rot:0, vr:0, kind:'text', text });
+}
+let sweatTimer=0;
+function spawnSweat(){
+  const side=Math.random()<0.5?-1:1;
+  const [x,y]=deform(side*86,-118);
+  particles.push({ x,y, vx:side*(70+Math.random()*70), vy:-120-Math.random()*60,
+    life:0, ttl:0.62, size:8+Math.random()*5, rot:side*0.5, vr:0, kind:'sweat' });
+}
+function drawHeart(s){
+  ctx.beginPath();
+  ctx.moveTo(0,s*0.85);
+  ctx.bezierCurveTo(-s*1.25,s*0.05,-s*0.72,-s*0.95,0,-s*0.32);
+  ctx.bezierCurveTo(s*0.72,-s*0.95,s*1.25,s*0.05,0,s*0.85);
+  ctx.fill();
+}
+function drawStar(s){
+  ctx.beginPath();
+  for (let i=0;i<10;i++){
+    const r=i%2? s*0.45:s, a=-Math.PI/2+i*Math.PI/5;
+    const x=Math.cos(a)*r, y=Math.sin(a)*r;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.closePath(); ctx.fill();
+}
+function updateDrawParticles(dt){
+  for (let i=particles.length-1;i>=0;i--){
+    const p=particles[i]; p.life+=dt;
+    if (p.life>=p.ttl){ particles.splice(i,1); continue; }
+    const g = p.kind==='text'? -30 : 330;
+    p.vy+=g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+    const fade = 1-Math.pow(p.life/p.ttl,2);
+    ctx.save();
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha=fade;
+    if (p.kind==='heart'){ ctx.fillStyle='#ff7d9c'; drawHeart(p.size*0.62); }
+    else if (p.kind==='star'){ ctx.fillStyle='#ffb703'; drawStar(p.size*0.62); }
+    else if (p.kind==='sweat'){
+      ctx.fillStyle='rgba(110,190,255,.9)';
+      ctx.beginPath();
+      ctx.moveTo(0,-p.size);
+      ctx.quadraticCurveTo(p.size*0.8,p.size*0.25,0,p.size*0.85);
+      ctx.quadraticCurveTo(-p.size*0.8,p.size*0.25,0,-p.size);
+      ctx.fill();
+    } else if (p.kind==='text'){
+      ctx.font=`800 ${p.size}px ui-rounded,"PingFang SC",sans-serif`;
+      ctx.textAlign='center';
+      ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.9)';
+      ctx.strokeText(p.text,0,0);
+      ctx.fillStyle='#e8890c'; ctx.fillText(p.text,0,0);
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ---------- 背景泡泡 ---------- */
+const bubbles=[];
+for (let i=0;i<26;i++) bubbles.push({
+  x:Math.random(), y:Math.random(), r:8+Math.random()*42,
+  sp:0.008+Math.random()*0.02, ph:Math.random()*Math.PI*2 });
+
+/* ---------- 视图变换 ---------- */
+let VW=0, VH=0, DPR=1, SCALE=1, OX=0, OY=0;
+function resize(){
+  DPR=Math.min(2.5, window.devicePixelRatio||1);
+  VW=window.innerWidth; VH=window.innerHeight;
+  canvas.width=VW*DPR; canvas.height=VH*DPR;
+  canvas.style.width=VW+'px'; canvas.style.height=VH+'px';
+  SCALE=Math.min(VW/470, VH/640);
+  OX=VW/2; OY=VH*0.47;
+}
+window.addEventListener('resize', resize); resize();
+function toUnit(clientX, clientY){
+  return [ (clientX-OX)/SCALE, (clientY-OY)/SCALE ];
+}
+
+/* ---------- 绘制奶蛙 ---------- */
+function smoothPath(pts){
+  const n=pts.length;
+  ctx.beginPath();
+  let mx=(pts[n-1][0]+pts[0][0])/2, my=(pts[n-1][1]+pts[0][1])/2;
+  ctx.moveTo(mx,my);
+  for (let i=0;i<n;i++){
+    const p=pts[i], q=pts[(i+1)%n];
+    ctx.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);
+  }
+  ctx.closePath();
+}
+function deformedPts(pts){ return pts.map(p=>deform(p[0],p[1])); }
+
+let blinkT=2.4, blinkPhase=0; // 眨眼
+function drawFrog(time, dt){
+  const depthMax=pressDepthMax();
+  // 表情强度：压脸最明显，全身深压也带动
+  let faceSquish=0;
+  for (const p of presses.values()){
+    const d=Math.hypot(p.x-FACE.x,p.y-FACE.y);
+    faceSquish=Math.max(faceSquish, p.depth*Math.exp(-((d/185)**2)));
+  }
+  const squish=Math.min(1, faceSquish*1.12+depthMax*0.30);
+
+  // 地面影子
+  const [shx]=deform(0,210);
+  ctx.save();
+  ctx.fillStyle='rgba(150,100,20,.18)';
+  ctx.beginPath();
+  ctx.ellipse(shx,224,138+depthMax*30,20,0,0,Math.PI*2);
+  ctx.fill(); ctx.restore();
+
+  // 腿 + 三趾脚
+  for (const side of [-1,1]){
+    const [lx1,ly1]=deform(side*LEG.dx,LEG.top);
+    const [lx2,ly2]=deform(side*(LEG.dx+8),LEG.footY);
+    ctx.strokeStyle=col('body'); ctx.lineWidth=34; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(lx1,ly1); ctx.lineTo(lx2,ly2); ctx.stroke();
+    const [fx,fy]=deform(side*FOOT.dx,FOOT.y);
+    ctx.fillStyle=col('hand');
+    ctx.beginPath(); ctx.ellipse(fx,fy,FOOT.rx,FOOT.ry,0,0,Math.PI*2); ctx.fill();
+    // 脚趾线
+    ctx.strokeStyle='rgba(0,0,0,.22)'; ctx.lineWidth=3; ctx.lineCap='round';
+    for (const off of [-13,13]){
+      ctx.beginPath();
+      ctx.moveTo(fx+off,fy-FOOT.ry+4);
+      ctx.quadraticCurveTo(fx+off*1.25,fy-2,fx+off*1.35,fy+FOOT.ry-5);
+      ctx.stroke();
+    }
+  }
+
+  // 手臂 + 手
+  for (const arm of [ARM_L,ARM_R]){
+    const pts=deformedPts(arm);
+    ctx.strokeStyle=col('body'); ctx.lineWidth=31; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+    for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.stroke();
+    const side=arm===ARM_L?-1:1;
+    const [hx,hy]=deform(side*HAND.dx,HAND.y);
+    ctx.fillStyle=col('hand');
+    ctx.beginPath(); ctx.ellipse(hx,hy,HAND.rx,HAND.ry,side*0.15,0,Math.PI*2); ctx.fill();
+  }
+
+  // 身体
+  const bodyPts=deformedPts(OUTLINE);
+  const grad=ctx.createLinearGradient(0,-BODY.hh,0,BODY.hh);
+  grad.addColorStop(0,col('bodyHi'));
+  grad.addColorStop(0.45,col('body'));
+  grad.addColorStop(1,col('shade'));
+  smoothPath(bodyPts);
+  ctx.fillStyle=grad; ctx.fill();
+
+  ctx.save();
+  smoothPath(bodyPts); ctx.clip();
+
+  // 肚子
+  const bellyPts=deformedPts(BELLY_PTS);
+  smoothPath(bellyPts);
+  ctx.fillStyle=col('belly'); ctx.fill();
+  ctx.strokeStyle=col('bellyLine',.8); ctx.lineWidth=3; ctx.stroke();
+
+  // 凹陷阴影 + 边缘高光环（卖深度）
+  for (const p of presses.values()){
+    if (p.depth<0.03) continue;
+    const R=118;
+    const dg=ctx.createRadialGradient(p.x,p.y,4,p.x,p.y,R);
+    dg.addColorStop(0,`rgba(122,72,0,${0.34*p.depth})`);
+    dg.addColorStop(0.55,`rgba(122,72,0,${0.16*p.depth})`);
+    dg.addColorStop(1,'rgba(122,72,0,0)');
+    ctx.fillStyle=dg;
+    ctx.beginPath(); ctx.arc(p.x,p.y,R,0,Math.PI*2); ctx.fill();
+    // 隆起环高光（光从左上来，环的左上侧亮）
+    const hg=ctx.createRadialGradient(p.x-R*0.34,p.y-R*0.34,R*0.55,p.x,p.y,R*1.28);
+    hg.addColorStop(0,'rgba(255,255,255,0)');
+    hg.addColorStop(0.78,`rgba(255,255,255,${0.20*p.depth})`);
+    hg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=hg;
+    ctx.beginPath(); ctx.arc(p.x,p.y,R*1.3,0,Math.PI*2); ctx.fill();
+  }
+
+  // 顶部柔光
+  const [hlx,hly]=deform(-58,-128);
+  const hl=ctx.createRadialGradient(hlx,hly,4,hlx,hly,120);
+  hl.addColorStop(0,'rgba(255,255,255,.42)');
+  hl.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=hl;
+  ctx.beginPath(); ctx.arc(hlx,hly,120,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // 身体描边
+  smoothPath(bodyPts);
+  ctx.strokeStyle=col('line',.55); ctx.lineWidth=3.5; ctx.stroke();
+
+  /* 脸 */
+  // 腮红（捏狠了脸红）
+  const blushA=0.16+Math.min(0.62,Math.max(0,(depthMax-0.38))*1.15);
+  for (const side of [-1,1]){
+    const [bx,by]=deform(side*96,-46);
+    const bg=ctx.createRadialGradient(bx,by,2,bx,by,30+squish*8);
+    bg.addColorStop(0,`rgba(255,110,140,${blushA})`);
+    bg.addColorStop(1,'rgba(255,110,140,0)');
+    ctx.fillStyle=bg;
+    ctx.beginPath(); ctx.arc(bx,by,34,0,Math.PI*2); ctx.fill();
+  }
+
+  // 眨眼
+  blinkT-=dt;
+  if (blinkT<0){ blinkPhase=1; blinkT=2.2+Math.random()*2.6; }
+  if (blinkPhase>0) blinkPhase=Math.max(0,blinkPhase-dt*7);
+  const blinkScale=1-Math.sin(Math.min(1,blinkPhase)*Math.PI)*0.92;
+
+  // 瞳孔跟随
+  let lookX=0, lookY=0;
+  const lookTarget = presses.size? [...presses.values()][0] : pointerHover;
+  if (lookTarget){
+    const dx=lookTarget.x-FACE.x, dy=lookTarget.y-FACE.y;
+    const l=Math.hypot(dx,dy)+0.001;
+    const m=Math.min(5,l*0.03);
+    lookX=dx/l*m; lookY=dy/l*m;
+  }
+
+  const eyeScaleY=Math.max(0.06,(1-0.86*squish))*blinkScale;
+  for (const side of [-1,1]){
+    const [ex,ey]=deform(side*EYE.dx,EYE.y);
+    if (eyeScaleY<0.24){
+      // 捏闭眼：弯弯的弧线 > <
+      ctx.strokeStyle='#4a3a10'; ctx.lineWidth=5.5; ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.arc(ex,ey+4,EYE.r*0.72,Math.PI*1.12,Math.PI*1.88);
+      ctx.stroke();
+    } else {
+      ctx.save();
+      ctx.translate(ex,ey); ctx.scale(1+squish*0.10,eyeScaleY);
+      // 眼白
+      ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.arc(0,0,EYE.r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(90,70,20,.25)'; ctx.lineWidth=2.5; ctx.stroke();
+      // 绿虹膜 + 黑瞳孔
+      ctx.fillStyle=col('iris');
+      ctx.beginPath(); ctx.arc(lookX,lookY,EYE.r*0.66,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#1c1c1c';
+      ctx.beginPath(); ctx.arc(lookX,lookY,EYE.r*0.40*(1-squish*0.25),0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.95)';
+      ctx.beginPath(); ctx.arc(lookX-5,lookY-6,4.6,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lookX+5,lookY+5,2.4,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // 嘴：小直线 -> 波浪 -> 惊讶小 o
+  const [mx,my]=deform(0,MOUTH.y);
+  ctx.strokeStyle='#4a3a10'; ctx.lineCap='round';
+  if (depthMax>0.86 && squish>0.55){
+    ctx.lineWidth=4.5;
+    ctx.beginPath(); ctx.ellipse(mx,my+3,7.5,9.5,0,0,Math.PI*2); ctx.stroke();
+  } else {
+    const w=11+squish*13, wave=squish*5.5;
+    ctx.lineWidth=4.5;
+    ctx.beginPath();
+    for (let i=0;i<=16;i++){
+      const t=i/16, x=mx-w+2*w*t;
+      const y=my+Math.sin(t*Math.PI*2)*wave*(1-Math.abs(t-0.5)*1.2)+squish*3*Math.sin(t*Math.PI);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    }
+    ctx.stroke();
+  }
+
+  // 冒汗
+  if (depthMax>0.80){
+    sweatTimer-=dt;
+    if (sweatTimer<0){ spawnSweat(); sweatTimer=0.24; }
+  }
+  return squish;
+}
+
+/* ---------- 主循环 ---------- */
+let lastT=performance.now(), simTime=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt=(now-lastT)/1000; lastT=now;
+  dt=Math.min(dt,1/30);
+  simTime+=dt;
+
+  // 按压深度随按住时长加深（带压力感）
+  for (const p of presses.values()){
+    const target=p.pressure>0? Math.max(0.55,Math.min(1,p.pressure*1.6)) : 1;
+    p.depth+=(target-p.depth)*Math.min(1,dt*3.4);
+    // 凹陷跟随手指，带一点肉感延迟
+    const lag=Math.min(1,dt*20);
+    p.x+=(p.tx-p.x)*lag; p.y+=(p.ty-p.y)*lag;
+    if (!p.counted && p.depth>0.42){
+      p.counted=true;
+      squeezeCount++;
+      countEl.textContent=squeezeCount;
+      spawnFloatText(p.x,p.y-118,'+1');
+      if (squeezeCount>=3) hintEl.style.opacity='0';
+      const msg=MILESTONES[squeezeCount];
+      if (msg) celebrate(msg);
+    }
+    const dent=Math.round(Math.pow(p.depth,0.92)*100);
+    if (dent>maxDent){ maxDent=dent; maxDentEl.textContent=maxDent+'%'; }
+  }
+
+  updateSkinColors(dt);
+  computeTargets(simTime);
+  stepPhysics(dt);
+
+  /* 背景 */
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const bg=ctx.createLinearGradient(0,0,0,VH);
+  bg.addColorStop(0,col('bgTop')); bg.addColorStop(1,col('bgBot'));
+  ctx.fillStyle=bg; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle=cur.bubble;
+  for (const b of bubbles){
+    b.y-=b.sp*dt; if (b.y<-0.08){ b.y=1.08; b.x=Math.random(); }
+    const bx=(b.x+Math.sin(simTime*0.5+b.ph)*0.012)*VW, by=b.y*VH;
+    ctx.beginPath(); ctx.arc(bx,by,b.r,0,Math.PI*2); ctx.fill();
+  }
+
+  /* 奶蛙（单位空间） */
+  ctx.setTransform(DPR*SCALE,0,0,DPR*SCALE,DPR*OX,DPR*OY);
+  drawFrog(simTime,dt);
+  updateDrawParticles(dt);
+}
+requestAnimationFrame(frame);
+
+let toastTimer=null;
+function celebrate(msg){
+  toastEl.textContent=msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400);
+  spawnBurst(0,-150,30,['heart','star']);
+  popSound(620,0.22);
+  setTimeout(()=>popSound(830,0.22),110);
+  setTimeout(()=>popSound(1100,0.24),220);
+  vibrate([35,45,35]);
+}
+
+/* ---------- 交互 ---------- */
+function nearFrog(x,y){
+  // 身体椭圆（含手臂范围）内才算捏到
+  const ex=x/215, ey=(y-5)/235;
+  return ex*ex+ey*ey<1.15;
+}
+canvas.addEventListener('pointerdown', e=>{
+  e.preventDefault();
+  ensureAudio();
+  const [x,y]=toUnit(e.clientX,e.clientY);
+  pointerHover={x,y};
+  if (!nearFrog(x,y)) return;
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  presses.set(e.pointerId,{ x,y,tx:x,ty:y, depth:0.30, counted:false,
+    pressure:e.pressure||0 });
+  squelch(0.35);
+  vibrate(12);
+});
+canvas.addEventListener('pointermove', e=>{
+  const [x,y]=toUnit(e.clientX,e.clientY);
+  pointerHover={x,y};
+  const p=presses.get(e.pointerId);
+  if (p){ p.tx=x; p.ty=y; if (e.pressure) p.pressure=e.pressure; }
+});
+function release(e){
+  const p=presses.get(e.pointerId);
+  if (!p) return;
+  presses.delete(e.pointerId);
+  boing(p.depth);
+  if (p.depth>0.62){
+    spawnBurst(p.x,p.y-40,5,['heart']);
+    vibrate(18);
+  }
+}
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('pointerleave', e=>{ if (e.pointerType==='mouse') pointerHover=null; });
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
+
+/* ---------- 按钮 ---------- */
+const btnSound=document.getElementById('btn-sound');
+const btnVibe=document.getElementById('btn-vibe');
+btnSound.addEventListener('click', ()=>{
+  soundOn=!soundOn;
+  btnSound.classList.toggle('off',!soundOn);
+  ensureAudio();
+  if (master) master.gain.value=soundOn?0.9:0;
+  if (soundOn) popSound(700,0.2);
+});
+btnVibe.addEventListener('click', ()=>{
+  vibeOn=!vibeOn;
+  btnVibe.classList.toggle('off',!vibeOn);
+  if (vibeOn) vibrate(20);
+});
+document.querySelectorAll('.skin-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    skinIdx=+btn.dataset.skin;
+    document.querySelectorAll('.skin-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    ensureAudio(); popSound(760,0.18); vibrate(10);
+    spawnBurst(0,-120,10,['star','heart']);
+  });
+});
+</script>
+</body>
+</html>
