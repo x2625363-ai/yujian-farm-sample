@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>豫见农场 · 把一季风土装进日常餐桌</title>
+<meta name="description" content="豫见农场品牌官网样品：当季农产品、农场故事、种植过程与订购。">
+<style>
+  :root{
+    --rice:#faf6ec;
+    --rice-2:#f3ecd9;
+    --paper:#fffdf7;
+    --green:#1e4634;
+    --green-2:#2c5f46;
+    --green-soft:#dce8d8;
+    --orange:#e07a2f;
+    --orange-soft:#fbe3cf;
+    --ink:#22302a;
+    --muted:#66736a;
+    --line:#e2d9c4;
+    --radius:20px;
+    --shadow:0 18px 44px rgba(30,70,52,.12);
+    --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--rice);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  img,svg{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer}
+  .wrap{width:min(1160px,100% - 40px);margin:0 auto}
+  section{scroll-margin-top:84px}
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(250,246,236,.88);backdrop-filter:blur(12px);
+    border-bottom:1px solid transparent;transition:border-color .25s,box-shadow .25s;
+  }
+  header.scrolled{border-bottom-color:var(--line);box-shadow:0 8px 28px rgba(30,70,52,.07)}
+  .nav{display:flex;align-items:center;gap:28px;min-height:68px}
+  .brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+  .brand-mark{width:42px;height:42px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+  .brand-name{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.14em;color:var(--green);line-height:1.1}
+  .brand-sub{font-size:10px;letter-spacing:.32em;color:var(--muted)}
+  .nav-links{display:flex;gap:6px}
+  .nav-links a{padding:10px 14px;border-radius:999px;font-size:15px;color:var(--ink)}
+  .nav-links a:hover{background:var(--green-soft)}
+  .nav-cta{
+    background:var(--orange);color:#fff;font-weight:600;font-size:15px;
+    padding:11px 22px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;
+    transition:background .2s,transform .2s;
+  }
+  .nav-cta:hover{background:#c9681f;transform:translateY(-1px)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:56px 0 0;overflow:hidden;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.22em;
+    color:var(--green-2);font-weight:600;margin:0 0 20px;
+  }
+  .eyebrow::before{content:"";width:30px;height:2px;background:var(--orange);border-radius:2px}
+  h1{
+    font-family:var(--serif);font-weight:700;color:var(--green);
+    font-size:clamp(38px,5.4vw,62px);line-height:1.22;letter-spacing:.02em;margin:0 0 22px;
+  }
+  h1 .accent{color:var(--orange);position:relative;white-space:nowrap}
+  .hero-lead{font-size:17px;color:var(--muted);max-width:34em;margin:0 0 32px}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
+    padding:13px 30px;border-radius:999px;font-size:16px;font-weight:600;border:1.5px solid transparent;
+    transition:transform .2s,background .2s,border-color .2s;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:var(--green-2)}
+  .btn-ghost{border-color:#c9bfa3;color:var(--green);background:transparent}
+  .btn-ghost:hover{border-color:var(--green)}
+  .hero-stats{display:flex;gap:0;border-top:1px solid var(--line);padding-top:24px;max-width:520px}
+  .stat{flex:1}
+  .stat + .stat{border-left:1px solid var(--line);padding-left:22px}
+  .stat b{font-family:var(--serif);font-size:28px;color:var(--green);display:block;line-height:1.15}
+  .stat b i{font-style:normal;color:var(--orange);font-size:18px}
+  .stat span{font-size:13px;color:var(--muted)}
+  .hero-art{
+    border-radius:240px 240px 24px 24px;overflow:hidden;box-shadow:var(--shadow);
+    border:6px solid var(--paper);
+  }
+  .hero-art svg{width:100%;height:auto}
+  .hero-badge{
+    position:absolute;right:calc(50% - 560px);bottom:118px;
+    background:var(--paper);border-radius:16px;box-shadow:var(--shadow);
+    padding:14px 18px;display:flex;gap:12px;align-items:center;max-width:260px;
+  }
+  .hero-badge .dot{width:40px;height:40px;border-radius:12px;background:var(--orange-soft);display:grid;place-items:center;flex:none}
+  .hero-badge b{display:block;font-size:15px;color:var(--green);line-height:1.35}
+  .hero-badge span{font-size:12.5px;color:var(--muted);line-height:1.4;display:block}
+
+  .marquee{
+    margin-top:64px;background:var(--green);color:#e9f0e2;overflow:hidden;
+    padding:15px 0;white-space:nowrap;
+  }
+  .marquee-track{display:inline-flex;gap:0;animation:slide 30s linear infinite}
+  .marquee span{font-family:var(--serif);font-size:16px;letter-spacing:.28em;padding:0 26px}
+  .marquee em{font-style:normal;color:var(--orange)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  .section{padding:88px 0 8px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:38px;flex-wrap:wrap}
+  h2{font-family:var(--serif);font-size:clamp(30px,4vw,42px);color:var(--green);margin:0 0 10px;line-height:1.25;letter-spacing:.02em}
+  .sec-head p{margin:0;color:var(--muted);max-width:36em;font-size:15.5px}
+  .sec-kicker{font-size:13px;letter-spacing:.3em;color:var(--orange);font-weight:700;margin:0 0 12px}
+
+  /* products */
+  .filters{display:flex;gap:10px;flex-wrap:wrap}
+  .filter-btn{
+    min-height:44px;padding:10px 22px;border-radius:999px;border:1.5px solid #c9bfa3;
+    background:transparent;color:var(--green);font-size:15px;font-weight:600;transition:all .2s;
+  }
+  .filter-btn:hover{border-color:var(--green)}
+  .filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+  .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .card{
+    background:var(--paper);border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--line);display:flex;flex-direction:column;
+    transition:transform .25s,box-shadow .25s;
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+  .card.hide{display:none}
+  .card-art{position:relative;aspect-ratio:4/3}
+  .card-art svg{width:100%;height:100%}
+  .card-tag{
+    position:absolute;top:14px;left:14px;background:rgba(255,253,247,.92);color:var(--green);
+    font-size:12.5px;font-weight:700;letter-spacing:.08em;padding:5px 12px;border-radius:999px;
+  }
+  .card-tag.hot{background:var(--orange);color:#fff}
+  .card-body{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
+  .card-body h3{font-family:var(--serif);font-size:20px;color:var(--green);margin:0 0 6px}
+  .card-body p{margin:0 0 16px;font-size:14px;color:var(--muted);flex:1}
+  .card-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{font-size:12px;color:var(--green-2);background:var(--green-soft);padding:3px 10px;border-radius:999px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .price{font-family:var(--serif);font-size:24px;color:var(--green);line-height:1}
+  .price small{font-size:13px;color:var(--muted);font-family:var(--sans)}
+  .add-btn{
+    min-height:44px;padding:10px 20px;border-radius:999px;border:none;
+    background:var(--orange);color:#fff;font-weight:600;font-size:15px;transition:background .2s,transform .15s;
+  }
+  .add-btn:hover{background:#c9681f}
+  .add-btn:active{transform:scale(.96)}
+  .add-btn.added{background:var(--green)}
+
+  /* story */
+  .story-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:center}
+  .story-art{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);position:relative}
+  .story-art svg{width:100%;height:auto}
+  .story-quote{
+    position:absolute;left:20px;right:20px;bottom:20px;background:rgba(30,70,52,.88);
+    color:#f2ead6;border-radius:14px;padding:16px 20px;font-family:var(--serif);
+    font-size:17px;line-height:1.6;letter-spacing:.04em;
+  }
+  .story-copy p{color:var(--muted);font-size:16px;margin:0 0 18px}
+  .story-copy p b{color:var(--green)}
+  .timeline{margin-top:30px;border-top:1px solid var(--line)}
+  .tl-row{display:flex;gap:22px;padding:15px 2px;border-bottom:1px solid var(--line);align-items:baseline}
+  .tl-year{font-family:var(--serif);font-size:19px;color:var(--orange);font-weight:700;min-width:64px}
+  .tl-row p{margin:0;font-size:15px;color:var(--ink)}
+  .tl-row p span{color:var(--muted)}
+
+  /* process */
+  .process{background:var(--green);border-radius:32px;padding:56px;margin-top:88px;color:#e9f0e2;position:relative;overflow:hidden}
+  .process::after{
+    content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;
+    background:radial-gradient(circle,rgba(224,122,47,.28),transparent 68%);
+  }
+  .process h2{color:#f7f1de}
+  .process .sec-head p{color:#b9cbb4}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;position:relative;z-index:1}
+  .steps::before{content:"";position:absolute;top:27px;left:6%;right:6%;border-top:2px dashed rgba(233,240,226,.28)}
+  .step{position:relative;padding-top:0}
+  .step-num{
+    width:54px;height:54px;border-radius:50%;background:var(--green);border:2px solid rgba(233,240,226,.4);
+    display:grid;place-items:center;font-family:var(--serif);font-size:20px;color:#f7f1de;margin-bottom:18px;position:relative;z-index:1;
+  }
+  .step:first-child .step-num{background:var(--orange);border-color:var(--orange)}
+  .step h3{font-family:var(--serif);font-size:19px;margin:0 0 8px;color:#f7f1de;letter-spacing:.06em}
+  .step p{margin:0;font-size:14px;color:#b9cbb4;line-height:1.7}
+
+  /* order */
+  .order-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:52px;align-items:start;padding-bottom:88px}
+  .contact-list{margin:28px 0 0;padding:0;list-style:none}
+  .contact-list li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  .contact-ico{width:44px;height:44px;border-radius:14px;background:var(--green-soft);display:grid;place-items:center;flex:none}
+  .contact-list b{display:block;color:var(--green);font-size:15.5px}
+  .contact-list span{color:var(--muted);font-size:14.5px}
+  .order-panel{
+    background:var(--paper);border:1px solid var(--line);border-radius:24px;
+    padding:30px;box-shadow:var(--shadow);
+  }
+  .order-panel h3{font-family:var(--serif);font-size:22px;color:var(--green);margin:0 0 4px}
+  .order-panel .hint{font-size:13.5px;color:var(--muted);margin:0 0 20px}
+  .order-empty{
+    border:1.5px dashed #c9bfa3;border-radius:14px;padding:26px 18px;text-align:center;
+    color:var(--muted);font-size:14.5px;
+  }
+  .order-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .order-row .o-name{flex:1;min-width:0}
+  .order-row .o-name b{display:block;font-size:15.5px;color:var(--ink)}
+  .order-row .o-name span{font-size:13px;color:var(--muted)}
+  .qty{display:flex;align-items:center;gap:4px}
+  .qty button{
+    width:40px;height:40px;border-radius:50%;border:1.5px solid #c9bfa3;background:transparent;
+    color:var(--green);font-size:18px;line-height:1;display:grid;place-items:center;
+  }
+  .qty button:hover{border-color:var(--green);background:var(--green-soft)}
+  .qty output{min-width:30px;text-align:center;font-weight:700;color:var(--green)}
+  .o-sum{font-family:var(--serif);font-size:18px;color:var(--green);min-width:64px;text-align:right}
+  .order-total{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px}
+  .order-total span{color:var(--muted);font-size:14.5px}
+  .order-total b{font-family:var(--serif);font-size:30px;color:var(--orange)}
+  .order-note{font-size:12.5px;color:var(--muted);margin:2px 0 20px;text-align:right}
+  .copy-btn{width:100%;border:none;background:var(--green);color:#fff}
+  .copy-btn:hover{background:var(--green-2)}
+  .copy-btn.done{background:var(--orange)}
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:var(--green);color:#fff;padding:13px 26px;
+    border-radius:999px;font-size:15px;box-shadow:var(--shadow);opacity:0;transition:all .35s;z-index:80;
+    pointer-events:none;max-width:calc(100vw - 40px);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  /* footer */
+  footer{background:var(--green);color:#cfe0c8;padding:56px 0 40px}
+  .foot-grid{display:flex;justify-content:space-between;gap:36px;flex-wrap:wrap;margin-bottom:38px}
+  .foot-brand .brand-name{color:#f7f1de}
+  .foot-brand p{max-width:26em;font-size:14px;color:#a9bfa2;margin:14px 0 0}
+  .foot-links{display:flex;gap:64px;flex-wrap:wrap}
+  .foot-links h4{font-family:var(--serif);color:#f7f1de;font-size:16px;margin:0 0 14px;letter-spacing:.14em}
+  .foot-links a{display:block;padding:5px 0;font-size:14.5px;color:#cfe0c8;min-height:32px}
+  .foot-links a:hover{color:#fff}
+  .foot-bottom{
+    border-top:1px solid rgba(233,240,226,.2);padding-top:22px;display:flex;
+    justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px;color:#a9bfa2;
+  }
+  .sample-tag{
+    background:rgba(224,122,47,.18);color:#f4c49a;border:1px solid rgba(224,122,47,.45);
+    padding:4px 14px;border-radius:999px;font-weight:600;letter-spacing:.06em;
+  }
+
+  @media (max-width:1020px){
+    .product-grid{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .steps::before{display:none}
+    .hero-badge{right:24px}
+  }
+  @media (max-width:820px){
+    .nav-links{display:none}
+    .hero{padding-top:36px}
+    .hero-grid{grid-template-columns:1fr;gap:36px}
+    .hero-art{border-radius:180px 180px 20px 20px}
+    .hero-badge{position:static;margin-top:-52px;margin-left:20px;position:relative;z-index:2}
+    .story-grid,.order-grid{grid-template-columns:1fr;gap:36px}
+    .process{padding:38px 26px;border-radius:24px}
+    .section{padding-top:64px}
+    .process{margin-top:64px}
+  }
+  @media (max-width:560px){
+    .wrap{width:calc(100% - 32px)}
+    .product-grid{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr;gap:30px}
+    .hero-stats{gap:0}
+    .stat{flex:1;min-width:0}
+    .stat + .stat{padding-left:14px}
+    .stat b{font-size:23px}
+    .stat b i{font-size:14px}
+    .stat span{font-size:12px}
+    .order-panel{padding:24px 20px}
+    .brand-sub{display:none}
+    .nav-cta{padding:10px 18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .marquee-track{animation:none}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="豫见农场首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 21v-8" stroke="#f3ecd9" stroke-width="2" stroke-linecap="round"/><path d="M12 13C12 8.5 9 5.5 4.5 5c.3 4.8 3 8 7.5 8Z" fill="#8fbf7f"/><path d="M12 11c0-4.5 3-7.5 7.5-8-.3 4.8-3 8-7.5 8Z" fill="#e07a2f"/></svg>
+      </span>
+      <span>
+        <span class="brand-name">豫见农场</span>
+        <span class="brand-sub">YUJIAN FARM</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#products">当季产品</a>
+      <a href="#story">农场故事</a>
+      <a href="#process">种植过程</a>
+      <a href="#order">联系订购</a>
+    </nav>
+    <a class="nav-cta" href="#order">预订当季</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">河南平原 · 生态种植</p>
+        <h1>把一季风土，<br>装进<span class="accent">日常餐桌</span></h1>
+        <p class="hero-lead">豫见农场扎根中原沃土，顺着节气种地、按着时令采摘。没有催熟，没有囤仓——清晨还在枝头的果子，傍晚就到了你的厨房。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#products">看当季产品</a>
+          <a class="btn btn-ghost" href="#story">了解农场</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>320<i> 亩</i></b><span>生态种植基地</span></div>
+          <div class="stat"><b>48<i> 小时</i></b><span>采摘到餐桌</span></div>
+          <div class="stat"><b>26<i> 户</i></b><span>合作农户共富</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="hero-art" role="img" aria-label="农场田野插画：朝阳、麦田与远山">
+          <svg viewBox="0 0 560 620" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fdf3d8"/><stop offset=".55" stop-color="#f7e3b8"/><stop offset="1" stop-color="#f2d49b"/>
+              </linearGradient>
+              <linearGradient id="fieldA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7fae62"/><stop offset="1" stop-color="#4c7a45"/>
+              </linearGradient>
+              <linearGradient id="fieldB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e9c46a"/><stop offset="1" stop-color="#d9a441"/>
+              </linearGradient>
+            </defs>
+            <rect width="560" height="620" fill="url(#sky)"/>
+            <circle cx="400" cy="150" r="86" fill="#e07a2f" opacity=".22"/>
+            <circle cx="400" cy="150" r="58" fill="#e07a2f"/>
+            <g fill="#fff8e6" opacity=".9">
+              <ellipse cx="130" cy="110" rx="62" ry="20"/><ellipse cx="175" cy="96" rx="44" ry="17"/>
+              <ellipse cx="470" cy="250" rx="52" ry="16"/><ellipse cx="505" cy="238" rx="34" ry="13"/>
+            </g>
+            <g stroke="#1e4634" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55">
+              <path d="M96 190q10-9 20 0q10-9 20 0"/><path d="M150 222q8-7 16 0q8-7 16 0"/>
+            </g>
+            <path d="M0 330 Q140 262 300 318 T560 300 V620 H0Z" fill="#5d8a52"/>
+            <path d="M0 392 Q180 322 360 378 T560 366 V620 H0Z" fill="url(#fieldA)"/>
+            <!-- farmhouse -->
+            <g>
+              <rect x="86" y="330" width="96" height="62" rx="4" fill="#fff6e0"/>
+              <path d="M74 334 L134 296 L194 334Z" fill="#b5533c"/>
+              <rect x="122" y="356" width="24" height="36" rx="3" fill="#1e4634"/>
+              <rect x="94" y="348" width="18" height="18" rx="2" fill="#f2c14e"/>
+              <rect x="156" y="348" width="18" height="18" rx="2" fill="#f2c14e"/>
+            </g>
+            <g>
+              <rect x="452" y="352" width="10" height="52" fill="#6b4a2f"/>
+              <circle cx="457" cy="330" r="40" fill="#2c5f46"/>
+              <circle cx="428" cy="348" r="26" fill="#3c7355"/>
+              <circle cx="488" cy="348" r="24" fill="#3c7355"/>
+              <circle cx="442" cy="322" r="5" fill="#e07a2f"/><circle cx="470" cy="342" r="5" fill="#e07a2f"/><circle cx="455" cy="306" r="5" fill="#e07a2f"/>
+            </g>
+            <path d="M0 486 Q200 430 560 470 V620 H0Z" fill="url(#fieldB)"/>
+            <g stroke="#b97f26" stroke-width="3" opacity=".5" fill="none">
+              <path d="M60 620 Q120 540 210 492"/><path d="M180 620 Q230 545 300 496"/>
+              <path d="M300 620 Q340 550 390 500"/><path d="M420 620 Q450 552 480 502"/>
+            </g>
+            <g stroke="#a8741f" stroke-width="3.4" stroke-linecap="round" fill="none">
+              <path d="M70 612v-58M58 576l12-16 12 16M58 592l12-16 12 16"/>
+              <path d="M118 620v-66M105 578l13-17 13 17M105 596l13-17 13 17"/>
+              <path d="M478 616v-60M466 580l12-16 12 16M466 596l12-16 12 16"/>
+              <path d="M522 622v-52M511 590l11-14 11 14"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-badge">
+          <span class="dot" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="#e07a2f" stroke-width="2"/><path d="M12 9v4l3 2" stroke="#e07a2f" stroke-width="2" stroke-linecap="round"/><path d="M9 2.5h6" stroke="#e07a2f" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span><b>今晨 5:30 已采摘</b><span>今日订单，下午冷链发出</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack">
+        <span>顺时而食 <em>·</em></span><span>清晨采摘 <em>·</em></span><span>冷链直达 <em>·</em></span><span>全程可溯源 <em>·</em></span><span>合作农户直供 <em>·</em></span><span>不催熟不打蜡 <em>·</em></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products -->
+  <section class="section wrap" id="products">
+    <div class="sec-head">
+      <div>
+        <p class="sec-kicker">当季好物</p>
+        <h2>这一季，土地给的答案</h2>
+        <p>只卖当季成熟的。过了时令就下架，等来年——这是农场和土地之间的约定。</p>
+      </div>
+      <div class="filters" role="group" aria-label="产品分类筛选">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="fruit">鲜果</button>
+        <button class="filter-btn" data-filter="grain">粮油蛋品</button>
+        <button class="filter-btn" data-filter="veg">时蔬</button>
+      </div>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <!-- peach -->
+      <article class="card" data-cat="fruit" data-id="peach">
+        <div class="card-art">
+          <svg viewBox="0 0 400 300" role="img" aria-label="阳光蜜桃插画">
+            <defs><linearGradient id="bgPeach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdeeda"/><stop offset="1" stop-color="#f9d9b8"/></linearGradient>
+            <radialGradient id="peachG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffb27d"/><stop offset=".6" stop-color="#f28a52"/><stop offset="1" stop-color="#dd6b3a"/></radialGradient></defs>
+            <rect width="400" height="300" fill="url(#bgPeach)"/>
+            <circle cx="330" cy="52" r="30" fill="#f2c14e" opacity=".7"/>
+            <ellipse cx="200" cy="256" rx="118" ry="16" fill="#e8b98a" opacity=".55"/>
+            <circle cx="168" cy="172" r="72" fill="url(#peachG)"/>
+            <path d="M168 104 Q150 172 168 240" stroke="#c75a30" stroke-width="4" fill="none" opacity=".55"/>
+            <circle cx="256" cy="196" r="54" fill="url(#peachG)" opacity=".92"/>
+            <path d="M256 146 Q242 196 256 248" stroke="#c75a30" stroke-width="3.4" fill="none" opacity=".5"/>
+            <path d="M168 104 Q186 66 232 60 Q228 102 184 112Z" fill="#2c5f46"/>
+            <path d="M168 104 Q164 84 176 70" stroke="#6b4a2f" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <ellipse cx="140" cy="140" rx="20" ry="13" fill="#fff" opacity=".35" transform="rotate(-24 140 140)"/>
+          </svg>
+          <span class="card-tag hot">当季热卖</span>
+        </div>
+        <div class="card-body">
+          <h3>阳光蜜桃</h3>
+          <p>套袋种植、树上自然成熟，咬开是带着蜜香的脆甜。单果 200g 以上，坏果包赔。</p>
+          <div class="card-meta"><span class="chip">脆甜多汁</span><span class="chip">现摘现发</span></div>
+          <div class="card-foot">
+            <div class="price">¥68 <small>/ 5 斤装</small></div>
+            <button class="add-btn" data-add="peach">加入订购</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- flour -->
+      <article class="card" data-cat="grain" data-id="flour">
+        <div class="card-art">
+          <svg viewBox="0 0 400 300" role="img" aria-label="石磨小麦粉插画">
+            <defs><linearGradient id="bgFlour" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ecd2"/><stop offset="1" stop-color="#eedcae"/></linearGradient></defs>
+            <rect width="400" height="300" fill="url(#bgFlour)"/>
+            <ellipse cx="200" cy="258" rx="120" ry="15" fill="#dcc184" opacity=".6"/>
+            <path d="M138 118 Q200 96 262 118 L276 252 Q200 268 124 252Z" fill="#fff8e8"/>
+            <path d="M138 118 Q200 96 262 118 L266 150 Q200 130 134 150Z" fill="#e07a2f"/>
+            <circle cx="200" cy="196" r="34" fill="none" stroke="#2c5f46" stroke-width="3"/>
+            <g stroke="#d9a441" stroke-width="3.4" stroke-linecap="round" fill="none">
+              <path d="M200 220v-46M188 192l12-14 12 14M188 206l12-14 12 14"/>
+            </g>
+            <g stroke="#c9932f" stroke-width="4" stroke-linecap="round" fill="none">
+              <path d="M92 256V150M76 182l16-20 16 20M76 208l16-20 16 20M76 234l16-20 16 20"/>
+              <path d="M310 256V142M293 176l17-21 17 21M293 204l17-21 17 21M293 232l17-21 17 21"/>
+            </g>
+          </svg>
+          <span class="card-tag">农场自产</span>
+        </div>
+        <div class="card-body">
+          <h3>石磨小麦粉</h3>
+          <p>自家麦田的冬小麦，传统石磨低温慢磨，保留麦芯的香。蒸馒头、擀面条都筋道。</p>
+          <div class="card-meta"><span class="chip">低温石磨</span><span class="chip">无添加</span></div>
+          <div class="card-foot">
+            <div class="price">¥42 <small>/ 5kg</small></div>
+            <button class="add-btn" data-add="flour">加入订购</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- eggs -->
+      <article class="card" data-cat="grain" data-id="eggs">
+        <div class="card-art">
+          <svg viewBox="0 0 400 300" role="img" aria-label="散养土鸡蛋插画">
+            <defs><linearGradient id="bgEgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6efdc"/><stop offset="1" stop-color="#cfe0bd"/></linearGradient></defs>
+            <rect width="400" height="300" fill="url(#bgEgg)"/>
+            <ellipse cx="200" cy="252" rx="126" ry="16" fill="#a9c48f" opacity=".55"/>
+            <path d="M84 208 Q200 158 316 208 Q300 262 200 264 Q100 262 84 208Z" fill="#b98a4e"/>
+            <g stroke="#96692f" stroke-width="4" fill="none" opacity=".65">
+              <path d="M96 216 Q200 182 304 216"/><path d="M110 238 Q200 210 290 238"/>
+            </g>
+            <g fill="#fdf3dd">
+              <ellipse cx="140" cy="186" rx="34" ry="44"/>
+              <ellipse cx="200" cy="172" rx="36" ry="47"/>
+              <ellipse cx="262" cy="186" rx="34" ry="44"/>
+            </g>
+            <g fill="#f2c14e"><circle cx="200" cy="176" r="17"/></g>
+            <g fill="#fff" opacity=".5"><ellipse cx="128" cy="168" rx="9" ry="15"/><ellipse cx="188" cy="152" rx="10" ry="16"/><ellipse cx="250" cy="168" rx="9" ry="15"/></g>
+            <path d="M316 96 q26-8 34 14 q-22 12-38-2Z" fill="#2c5f46"/>
+            <path d="M70 84 q-24-10-34 10 q20 14 38 2Z" fill="#3c7355"/>
+          </svg>
+          <span class="card-tag">林下散养</span>
+        </div>
+        <div class="card-body">
+          <h3>散养土鸡蛋</h3>
+          <p>果园林下散养，吃虫草、饮山泉。蛋黄饱满金黄，每枚都经过照检，破损包赔。</p>
+          <div class="card-meta"><span class="chip">每日现捡</span><span class="chip">破损包赔</span></div>
+          <div class="card-foot">
+            <div class="price">¥58 <small>/ 30 枚</small></div>
+            <button class="add-btn" data-add="eggs">加入订购</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- veg box -->
+      <article class="card" data-cat="veg" data-id="vegbox">
+        <div class="card-art">
+          <svg viewBox="0 0 400 300" role="img" aria-label="时令蔬菜箱插画">
+            <defs><linearGradient id="bgVeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3e2"/><stop offset="1" stop-color="#d9e6c4"/></linearGradient></defs>
+            <rect width="400" height="300" fill="url(#bgVeg)"/>
+            <ellipse cx="200" cy="264" rx="128" ry="14" fill="#b3c795" opacity=".55"/>
+            <g>
+              <path d="M150 168 Q118 104 152 66 Q186 104 168 168Z" fill="#2c5f46"/>
+              <path d="M196 164 Q188 92 228 58 Q252 108 222 164Z" fill="#3c7355"/>
+              <path d="M238 168 Q252 104 292 84 Q298 140 262 170Z" fill="#5d8a52"/>
+              <circle cx="138" cy="168" r="30" fill="#d94f30"/>
+              <path d="M138 140 q4-14 18-16 q-2 14-14 18Z" fill="#2c5f46"/>
+              <path d="M268 150 l16 52 -26 6 -8-50Z" fill="#e07a2f"/>
+              <path d="M272 150 q-4-24 12-34 M278 152 q8-22 26-26" stroke="#2c5f46" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </g>
+            <path d="M96 182 h208 l-16 78 H112Z" fill="#a9743c"/>
+            <path d="M96 182 h208 l-4 22 H100Z" fill="#8a5a2b"/>
+            <g stroke="#7c4f22" stroke-width="4" opacity=".6"><path d="M140 204v54M200 204v56M260 204v54"/></g>
+            <rect x="168" y="222" width="64" height="26" rx="13" fill="#faf6ec"/>
+            <text x="200" y="240" text-anchor="middle" font-size="14" fill="#1e4634" font-family="serif" letter-spacing="3">时令</text>
+          </svg>
+          <span class="card-tag hot">每周配送</span>
+        </div>
+        <div class="card-body">
+          <h3>时令蔬菜箱</h3>
+          <p>按节气搭配 6–8 种当季蔬菜，采摘当天装箱。支持周配、月配，暂停随时说。</p>
+          <div class="card-meta"><span class="chip">节气搭配</span><span class="chip">可订周配</span></div>
+          <div class="card-foot">
+            <div class="price">¥88 <small>/ 箱</small></div>
+            <button class="add-btn" data-add="vegbox">加入订购</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="section wrap" id="story">
+    <div class="story-grid">
+      <div class="story-art" role="img" aria-label="农场故事插画：老槐树下的田野与农舍">
+        <svg viewBox="0 0 560 520" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ecd9"/><stop offset="1" stop-color="#e8dcbc"/></linearGradient>
+            <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9a5e"/><stop offset="1" stop-color="#3c6b47"/></linearGradient>
+          </defs>
+          <rect width="560" height="520" fill="url(#sky2)"/>
+          <circle cx="452" cy="96" r="44" fill="#e07a2f" opacity=".85"/>
+          <path d="M0 300 Q160 236 340 286 T560 272 V520 H0Z" fill="url(#hill2)"/>
+          <path d="M0 396 Q220 344 560 384 V520 H0Z" fill="#2c5f46"/>
+          <g stroke="#f2c14e" stroke-width="3" opacity=".4" fill="none">
+            <path d="M40 520 Q120 452 230 420"/><path d="M170 520 Q240 458 330 428"/><path d="M310 520 Q370 462 450 436"/>
+          </g>
+          <!-- old tree -->
+          <path d="M150 400 Q158 320 146 258 M150 330 Q110 300 84 262 M152 312 Q196 286 224 244" stroke="#5d4028" stroke-width="15" fill="none" stroke-linecap="round"/>
+          <circle cx="150" cy="208" r="86" fill="#2c5f46"/>
+          <circle cx="84" cy="248" r="52" fill="#3c7355"/>
+          <circle cx="222" cy="242" r="56" fill="#35684c"/>
+          <circle cx="150" cy="160" r="52" fill="#47805c"/>
+          <!-- house -->
+          <rect x="352" y="330" width="128" height="80" rx="5" fill="#fff6e0"/>
+          <path d="M338 336 L416 288 L494 336Z" fill="#b5533c"/>
+          <rect x="402" y="362" width="30" height="48" rx="3" fill="#1e4634"/>
+          <rect x="364" y="350" width="22" height="22" rx="2" fill="#f2c14e"/>
+          <rect x="448" y="350" width="22" height="22" rx="2" fill="#f2c14e"/>
+          <!-- fence -->
+          <g stroke="#8a5a2b" stroke-width="6" stroke-linecap="round">
+            <path d="M40 442v-34M92 448v-34M144 452v-34M196 452v-34M248 448v-34"/>
+            <path d="M28 424h232" stroke-width="5"/>
+          </g>
+        </svg>
+        <p class="story-quote">“地不会骗人。你对它用心，它就把最好的给你。”</p>
+      </div>
+      <div class="story-copy">
+        <p class="sec-kicker">农场故事</p>
+        <h2>从一棵老槐树，<br>到一片共富田</h2>
+        <p>豫见农场的起点，是村口那棵三百年的老槐树。创始人是土生土长的河南人，学农出身，在外闯荡十年后回到家乡——<b>他想证明，认真种地也能种出好日子。</b></p>
+        <p>我们不用催熟剂，不抢反季的价。果子在树上待够日子，麦子等风吹黄了再收。慢，是这片土地教给我们的第一课；把慢做成品质，是我们一直在做的事。</p>
+        <p>如今农场与周边 <b>26 户农户</b>签约合作，统一标准、保底收购。每一箱产品上都印着种植户的名字——你吃到的不只是食物，还有一户人家的手艺与心意。</p>
+        <div class="timeline">
+          <div class="tl-row"><span class="tl-year">2018</span><p>承包首批 60 亩地 <span>· 种下第一片桃园</span></p></div>
+          <div class="tl-row"><span class="tl-year">2021</span><p>建成冷链分拣中心 <span>· 采摘到发货缩至 6 小时</span></p></div>
+          <div class="tl-row"><span class="tl-year">2024</span><p>合作农户扩至 26 户 <span>· 推出产品溯源码</span></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="wrap" id="process">
+    <div class="process">
+      <div class="sec-head">
+        <div>
+          <p class="sec-kicker">种植过程</p>
+          <h2>从种子到餐桌，四步看得见</h2>
+          <p>每一批产品都有溯源码，扫一扫，就能看到它在哪块地、由谁种、何时摘。</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">壹</div>
+          <h3>选种育苗</h3>
+          <p>选用适应当地水土的优良品种，温室育苗、壮苗移栽，从源头把好第一关。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">贰</div>
+          <h3>生态种植</h3>
+          <p>有机肥替代化肥，物理防虫、蜜蜂授粉。土壤每年检测，休耕轮作养地力。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">叁</div>
+          <h3>清晨采摘</h3>
+          <p>凌晨五点下地，赶在日出前采收，锁住水分与糖分。当天分拣、当天装箱。</p>
+        </div>
+        <div class="step">
+          <div class="step-num">肆</div>
+          <h3>冷链直达</h3>
+          <p>全程冷链运输，省内次日达、全国 48 小时内送达。坏果拍照即赔，不扯皮。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order -->
+  <section class="section wrap" id="order">
+    <div class="order-grid">
+      <div>
+        <p class="sec-kicker">联系订购</p>
+        <h2>想吃这一口鲜？<br>跟我们说一声</h2>
+        <p style="color:var(--muted);margin:0;max-width:30em">在右侧选好产品、复制订购单，通过电话或微信发给我们即可。企业团购、食堂直供另有专属价，欢迎来谈。</p>
+        <ul class="contact-list">
+          <li>
+            <span class="contact-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="#1e4634" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+            <span><b>订购热线</b><span>0371-8888 6666（示例）· 每日 7:00–20:00</span></span>
+          </li>
+          <li>
+            <span class="contact-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z" stroke="#1e4634" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.5" cy="12" r="1.3" fill="#e07a2f"/><circle cx="12.5" cy="12" r="1.3" fill="#e07a2f"/><circle cx="16.5" cy="12" r="1.3" fill="#e07a2f"/></svg></span>
+            <span><b>微信订购</b><span>yujianfarm_demo（示例）· 备注「订购」优先通过</span></span>
+          </li>
+          <li>
+            <span class="contact-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" stroke="#1e4634" stroke-width="1.8"/><circle cx="12" cy="10" r="2.6" stroke="#e07a2f" stroke-width="1.8"/></svg></span>
+            <span><b>农场地址</b><span>河南省示例市示例镇豫见农场（示例地址）· 欢迎预约参观采摘</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="order-panel">
+        <h3>我的订购单</h3>
+        <p class="hint">点产品卡片上的「加入订购」，在这里调整数量，复制后发给我们确认即可。</p>
+        <div id="orderList"></div>
+        <div class="order-total"><span>合计（不含运费）</span><b id="orderTotal">¥0</b></div>
+        <p class="order-note">满 ¥99 包邮 · 省内次日达</p>
+        <button class="btn copy-btn" id="copyBtn">复制订购单</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="brand-name">豫见农场</span>
+        <p>顺时而食，清晨采摘。把中原沃土的一季风土，送到你的日常餐桌。</p>
+      </div>
+      <div class="foot-links">
+        <div>
+          <h4>逛一逛</h4>
+          <a href="#products">当季产品</a>
+          <a href="#story">农场故事</a>
+          <a href="#process">种植过程</a>
+        </div>
+        <div>
+          <h4>订购</h4>
+          <a href="#order">联系订购</a>
+          <a href="#order">企业团购</a>
+          <a href="#order">预约采摘</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 豫见农场 YUJIAN FARM</span>
+      <span class="sample-tag">样品展示 · 内容为虚构示例</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* header shadow */
+  var header = document.getElementById("siteHeader");
+  function onScroll(){ header.classList.toggle("scrolled", window.scrollY > 8); }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  /* duplicate marquee for seamless loop */
+  var track = document.getElementById("marqueeTrack");
+  track.innerHTML += track.innerHTML;
+
+  /* toast */
+  var toast = document.getElementById("toast"), toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 2400);
+  }
+
+  /* product filter */
+  var filterBtns = document.querySelectorAll(".filter-btn");
+  var cards = document.querySelectorAll("#productGrid .card");
+  filterBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      filterBtns.forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      var f = btn.getAttribute("data-filter");
+      cards.forEach(function(card){
+        card.classList.toggle("hide", f !== "all" && card.getAttribute("data-cat") !== f);
+      });
+    });
+  });
+
+  /* order builder */
+  var CATALOG = {
+    peach:  {name:"阳光蜜桃",   spec:"5 斤装", price:68},
+    flour:  {name:"石磨小麦粉", spec:"5kg",    price:42},
+    eggs:   {name:"散养土鸡蛋", spec:"30 枚",  price:58},
+    vegbox: {name:"时令蔬菜箱", spec:"6–8 种", price:88}
+  };
+  var cart = {peach:1};
+  var listEl = document.getElementById("orderList");
+  var totalEl = document.getElementById("orderTotal");
+
+  function cartTotal(){
+    var sum = 0;
+    Object.keys(cart).forEach(function(id){ sum += CATALOG[id].price * cart[id]; });
+    return sum;
+  }
+
+  function renderCart(){
+    var ids = Object.keys(cart).filter(function(id){ return cart[id] > 0; });
+    if(!ids.length){
+      listEl.innerHTML = '<div class="order-empty">订购单还是空的<br>去上面挑几样当季好物吧</div>';
+    }else{
+      listEl.innerHTML = ids.map(function(id){
+        var p = CATALOG[id];
+        return '<div class="order-row">' +
+          '<div class="o-name"><b>' + p.name + '</b><span>' + p.spec + ' · ¥' + p.price + '</span></div>' +
+          '<div class="qty">' +
+            '<button data-dec="' + id + '" aria-label="减少' + p.name + '">−</button>' +
+            '<output aria-label="' + p.name + '数量">' + cart[id] + '</output>' +
+            '<button data-inc="' + id + '" aria-label="增加' + p.name + '">+</button>' +
+          '</div>' +
+          '<div class="o-sum">¥' + (p.price * cart[id]) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+    totalEl.textContent = "¥" + cartTotal();
+  }
+
+  listEl.addEventListener("click", function(e){
+    var inc = e.target.getAttribute("data-inc");
+    var dec = e.target.getAttribute("data-dec");
+    if(inc){ cart[inc] = (cart[inc] || 0) + 1; renderCart(); }
+    if(dec){
+      cart[dec] = Math.max(0, (cart[dec] || 0) - 1);
+      if(cart[dec] === 0) delete cart[dec];
+      renderCart();
+    }
+  });
+
+  document.querySelectorAll("[data-add]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-add");
+      cart[id] = (cart[id] || 0) + 1;
+      renderCart();
+      var original = btn.textContent;
+      btn.textContent = "已加入 ✓";
+      btn.classList.add("added");
+      setTimeout(function(){ btn.textContent = original; btn.classList.remove("added"); }, 1400);
+      showToast("已加入订购单：" + CATALOG[id].name);
+    });
+  });
+
+  /* copy order */
+  var copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", function(){
+    var ids = Object.keys(cart).filter(function(id){ return cart[id] > 0; });
+    if(!ids.length){ showToast("订购单是空的，先挑几样产品吧"); return; }
+    var lines = ["【豫见农场订购单】"];
+    ids.forEach(function(id){
+      var p = CATALOG[id];
+      lines.push(p.name + "（" + p.spec + "）× " + cart[id] + " = ¥" + (p.price * cart[id]));
+    });
+    lines.push("合计：¥" + cartTotal() + "（不含运费，满 ¥99 包邮）");
+    lines.push("姓名：");
+    lines.push("电话：");
+    lines.push("收货地址：");
+    var text = lines.join("\n");
+
+    function done(){
+      copyBtn.textContent = "已复制，去微信粘贴发送吧";
+      copyBtn.classList.add("done");
+      showToast("订购单已复制");
+      setTimeout(function(){
+        copyBtn.textContent = "复制订购单";
+        copyBtn.classList.remove("done");
+      }, 2600);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    }else{
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ showToast("复制失败，请长按手动复制"); }
+    document.body.removeChild(ta);
+  }
+
+  renderCart();
+})();
+</script>
+</body>
+</html>
