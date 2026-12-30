@@ -1,204 +1,176 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>脆皮牛乳棒</title>
+<title>捏一捏脆皮巧克力</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#e8c9a0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-#stage{position:fixed;inset:0;touch-action:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:linear-gradient(180deg,#e8d5bd 0%,#c99a68 26%,#8a5a33 52%,#6f4423 100%);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px calc(16px + env(safe-area-inset-bottom));overflow:hidden}
+header{width:100%;max-width:430px;padding:6px 4px 14px;position:relative}
+header:before{content:"";position:absolute;inset:-30px -20px auto;height:120px;pointer-events:none;opacity:.55;background:radial-gradient(60px 34px at 12% 30%,rgba(255,255,255,.95),transparent 70%),radial-gradient(80px 42px at 88% 22%,rgba(255,255,255,.9),transparent 70%),radial-gradient(8px 8px at 76% 48%,rgba(255,120,150,.8),transparent 70%),radial-gradient(6px 6px at 24% 62%,rgba(255,120,150,.7),transparent 70%)}
+h1{position:relative;margin:26px 0 0;font-size:31px;letter-spacing:1px;text-shadow:0 2px 10px rgba(90,50,20,.35)}
+.card{width:100%;max-width:430px;background:linear-gradient(180deg,#fffaf0,#f7ecd9);border-radius:26px;box-shadow:0 18px 44px rgba(60,32,10,.38);padding:20px 18px 16px;color:#6b5a48}
+.sub{text-align:center;font-size:16px;letter-spacing:2px;margin:2px 0 14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:#f3e7d2;aspect-ratio:1/1.02;touch-action:none;cursor:pointer}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ui{position:fixed;left:0;right:0;z-index:5;color:#4a3421}
-#top{top:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 8px;display:flex;align-items:center;gap:10px}
-.pill{background:rgba(255,252,247,.82);backdrop-filter:blur(6px);border:1px solid rgba(120,85,50,.18);border-radius:999px;padding:6px 12px;font-size:13px;box-shadow:0 1px 4px rgba(90,60,30,.12)}
-#title{flex:1;text-align:center;background:none;border:none;box-shadow:none}
-#title b{font-size:17px;letter-spacing:1px}
-#title span{display:block;font-size:11px;opacity:.65;margin-top:1px}
-#hint{position:fixed;left:0;right:0;top:13%;z-index:4;text-align:center;color:rgba(74,52,33,.85);font-size:15px;letter-spacing:2px;text-shadow:0 1px 0 rgba(255,255,255,.6);transition:opacity .8s;pointer-events:none}
-#bottom{bottom:0;padding:8px 12px calc(env(safe-area-inset-bottom) + 12px)}
-#tools{display:flex;justify-content:space-between;gap:6px;margin-bottom:8px}
-.tool{flex:1;text-align:center;background:rgba(255,252,247,.82);backdrop-filter:blur(6px);border:1px solid rgba(120,85,50,.18);border-radius:14px;padding:7px 0 5px;font-size:12px;box-shadow:0 1px 4px rgba(90,60,30,.12);cursor:pointer;user-select:none}
-.tool i{display:block;font-style:normal;font-size:16px;line-height:1.2}
-.tool.on{background:rgba(255,214,224,.92)}
-#nav{display:flex;gap:8px}
-#nav button{flex:1;border:none;border-radius:999px;padding:12px 0;font-size:15px;background:rgba(255,252,247,.9);color:#4a3421;box-shadow:0 2px 8px rgba(90,60,30,.18);cursor:pointer}
-#nav button.main{background:#e75480;color:#fff;font-weight:600}
-#nav button:disabled{opacity:.45}
-.heart{position:fixed;z-index:9;font-size:22px;pointer-events:none;animation:up 1s ease-out forwards}
-@keyframes up{to{transform:translateY(-90px) scale(1.4);opacity:0}}
-</style>
-</head>
-<body>
-<div id="stage"><canvas id="cv"></canvas></div>
-<div id="hint">横着一划，一根一根脆开</div>
-<div class="ui" id="top">
-  <div class="pill">图鉴</div>
-  <div class="pill" id="title"><b>脆皮牛乳棒</b><span>第五弹 · 01/56</span></div>
-  <div class="pill">工坊</div>
-</div>
-<div class="ui" id="bottom">
-  <div id="tools">
-    <div class="tool"><i>🛍️</i>去袋</div>
-    <div class="tool"><i>🧱</i>加厚</div>
-    <div class="tool"><i>🍪</i>纯脆</div>
-    <div class="tool"><i>🍓</i>调馅</div>
-    <div class="tool on" id="vibBtn"><i>📳</i>震动</div>
-    <div class="tool" id="likeBtn"><i>🤍</i>喜欢</div>
-  </div>
-  <div id="nav">
-    <button disabled>上一个</button>
-    <button class="main" id="resetBtn">重捏</button>
-    <button disabled>下一个</button>
-  </div>
-</div>
+.hint{text-align:center;font-size:15px;letter-spacing:2px;color:#8a7762;margin:14px 0 12px;min-height:20px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:7px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#d8c3a5;border:0;padding:0;cursor:pointer}
+.dot.on{background:#8a5a33;transform:scale(1.25)}
+.nav{display:flex;gap:8px;align-items:center}
+.ghost{border:1px solid #d8c3a5;background:#fff8ec;color:#8a5a33;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
+.detail{border:0;background:linear-gradient(180deg,#9a6a3d,#7c5128);color:#fff;border-radius:999px;padding:13px 30px;font-size:17px;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 16px rgba(124,81,40,.35)}
+.detail:active,.ghost:active{transform:scale(.96)}
+.overlay{position:fixed;inset:0;background:rgba(50,28,10,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.overlay.show{display:flex}
+.sheet{background:#fffaf0;color:#5d4a36;width:100%;max-width:430px;border-radius:26px 26px 0 0;padding:26px 24px calc(24px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 10px;font-size:24px}
+.sheet p{line-height:1.75;margin:0 0 20px;color:#7a6752}
+.sheet .detail{width:100%}
+</style></head><body>
+<header><h1 id="title">捏一捏脆皮巧克力</h1></header>
+<main class="card">
+<div class="sub">舍不得捏碎的脆皮，放心捏</div>
+<div class="stage" id="stage"><canvas id="cv"></canvas></div>
+<div class="hint" id="hint">点一点，捏捏脆皮</div>
+<div class="foot">
+<div class="dots" id="dots"></div>
+<div class="nav"><button class="ghost" id="prev" aria-label="上一款">‹</button><button class="ghost" id="reset">重捏</button><button class="ghost" id="next" aria-label="下一款">›</button></div>
+<button class="detail" id="openDetail">进入详情</button>
+</div></main>
+<div class="overlay" id="overlay"><div class="sheet"><h2 id="dTitle"></h2><p id="dText"></p><button class="detail" id="again">再捏一次</button></div></div>
 <script>
-const INTACT="milk-intact.jpg";
-const CRUSHED="milk-crushed.jpg";
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const mask=document.createElement('canvas'),mctx=mask.getContext('2d');
-let W=0,H=0,dpr=1,imgA=new Image(),imgB=new Image(),ready=0;
-let vib=true,liked=false,touched=false;
-const crumbs=[],cracks=[];
-function fit(){ // cover-fit rect for 9:16 image
-  const s=Math.max(W/810,H/1440),w=810*s,h=1440*s;
-  return{x:(W-w)/2,y:(H-h)/2,w:w,h:h};
-}
-function resize(){
-  dpr=Math.min(devicePixelRatio||1,2);
-  W=innerWidth;H=innerHeight;
-  cv.width=W*dpr;cv.height=H*dpr;
-  const old=document.createElement('canvas');old.width=mask.width;old.height=mask.height;
-  if(mask.width)old.getContext('2d').drawImage(mask,0,0);
-  mask.width=W*dpr;mask.height=H*dpr;
-  if(old.width)mctx.drawImage(old,0,0,mask.width,mask.height);
-  draw();
-}
-function draw(){
-  if(ready<2)return;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  const r=fit();
-  ctx.drawImage(imgA,r.x,r.y,r.w,r.h);
-  // crushed layer clipped by mask
-  const tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;
-  const t=tmp.getContext('2d');t.setTransform(dpr,0,0,dpr,0,0);
-  t.drawImage(imgB,r.x,r.y,r.w,r.h);
-  t.setTransform(1,0,0,1,0,0);
-  t.globalCompositeOperation='destination-in';
-  t.drawImage(mask,0,0);
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.drawImage(tmp,0,0);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  // crack lines
-  ctx.strokeStyle='rgba(90,55,35,.35)';ctx.lineWidth=1;
-  for(const c of cracks){ctx.beginPath();ctx.moveTo(c[0],c[1]);
-    for(let i=2;i<c.length;i+=2)ctx.lineTo(c[i],c[i+1]);ctx.stroke();}
-  // crumbs
-  for(const p of crumbs){ctx.fillStyle=p.c;ctx.globalAlpha=p.a;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}
-  ctx.globalAlpha=1;
-}
-function stamp(x,y,rad){
-  // irregular feathered blob into mask
-  mctx.save();mctx.setTransform(dpr,0,0,dpr,0,0);
-  for(let i=0;i<7;i++){
-    const a=Math.random()*Math.PI*2,d=Math.random()*rad*.55;
-    const bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,br=rad*(.45+Math.random()*.5);
-    const g=mctx.createRadialGradient(bx,by,br*.25,bx,by,br);
-    g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(.75,'rgba(0,0,0,.75)');g.addColorStop(1,'rgba(0,0,0,0)');
-    mctx.fillStyle=g;mctx.beginPath();mctx.arc(bx,by,br,0,7);mctx.fill();
-  }
-  mctx.restore();
-}
-function crack(x,y){
-  const pts=[x,y];let a=Math.random()*Math.PI*2;
-  for(let i=0;i<5;i++){a+=(Math.random()-.5)*1.1;
-    pts.push(pts[pts.length-2]+Math.cos(a)*(14+Math.random()*26),
-             pts[pts.length-1]+Math.sin(a)*(14+Math.random()*26));}
-  cracks.push(pts);if(cracks.length>60)cracks.shift();
-}
-function crumb(x,y,n){
-  const cols=['#f6e7d2','#ef9db4','#e75480','#fff6ea','#d9b98c'];
-  for(let i=0;i<n;i++)crumbs.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*50,
-    r:1+Math.random()*2.6,c:cols[(Math.random()*cols.length)|0],a:.5+Math.random()*.5});
-  if(crumbs.length>500)crumbs.splice(0,crumbs.length-500);
-}
-// sound: layered crackle
-let AC=null,lastSnd=0;
-function crackle(inten){
-  const now=performance.now();if(now-lastSnd<70)return;lastSnd=now;
-  try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==='suspended')AC.resume();
-    const dur=.12+Math.random()*.08,sr=AC.sampleRate;
-    const buf=AC.createBuffer(1,sr*dur,sr),d=buf.getChannelData(0);
-    for(let i=0;i<d.length;i++){
-      const t=i/d.length;
-      d[i]=(Math.random()*2-1)*Math.pow(1-t,1.6)*(Math.random()<.3?1:.35);
-    }
-    const src=AC.createBufferSource();src.buffer=buf;
-    const f=AC.createBiquadFilter();f.type='bandpass';
-    f.frequency.value=1800+Math.random()*2200;f.Q.value=.8;
-    const g=AC.createGain();g.gain.value=Math.min(.5,.18+inten*.35);
-    src.connect(f).connect(g).connect(AC.destination);src.start();
-  }catch(e){}
-}
-let down=false,last=null,dist=0;
-const stage=document.getElementById('stage');
-stage.addEventListener('pointerdown',e=>{
-  down=true;last={x:e.clientX,y:e.clientY};dist=0;
-  if(!touched){touched=true;document.getElementById('hint').style.opacity=0;}
-  stamp(e.clientX,e.clientY,34);crack(e.clientX,e.clientY);crumb(e.clientX,e.clientY,6);
-  crackle(.5);if(vib&&navigator.vibrate)navigator.vibrate(12);
-  draw();
-});
-stage.addEventListener('pointermove',e=>{
-  if(!down)return;
-  const x=e.clientX,y=e.clientY;
-  const dx=x-last.x,dy=y-last.y,step=Math.hypot(dx,dy);
-  if(step<2)return;
-  const n=Math.max(1,Math.floor(step/9));
-  for(let i=1;i<=n;i++)stamp(last.x+dx*i/n,last.y+dy*i/n,36);
-  dist+=step;
-  if(dist>46){dist=0;crack(x,y);crumb(x,y,8);crackle(Math.min(1,step/40));
-    if(vib&&navigator.vibrate)navigator.vibrate(9);}
-  last={x,y};draw();
-});
-addEventListener('pointerup',()=>down=false);
-addEventListener('pointercancel',()=>down=false);
-document.getElementById('resetBtn').onclick=()=>{
-  mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,mask.width,mask.height);
-  crumbs.length=0;cracks.length=0;draw();
-};
-const vibBtn=document.getElementById('vibBtn');
-vibBtn.onclick=()=>{vib=!vib;vibBtn.classList.toggle('on',vib);};
-const likeBtn=document.getElementById('likeBtn');
-likeBtn.onclick=e=>{
-  liked=!liked;likeBtn.classList.toggle('on',liked);
-  likeBtn.querySelector('i').textContent=liked?'❤️':'🤍';
-  if(liked){const h=document.createElement('div');h.className='heart';h.textContent='❤️';
-    h.style.left=(e.clientX-10)+'px';h.style.top=(e.clientY-24)+'px';
-    document.body.appendChild(h);setTimeout(()=>h.remove(),1050);}
-};
-imgA.onload=imgB.onload=()=>{ready++;draw();};
-// GitHub 推送的二进制图片实际存成 base64 文本：fetch 后检测内容，
-// 真图片（JPEG/PNG 魔数）直接用，base64 文本则 atob 转 Blob 再用。
-async function loadImg(img,url){
-  try{
-    const buf=await (await fetch(url)).arrayBuffer();
-    const b=new Uint8Array(buf);
-    const isImg=(b[0]===0xFF&&b[1]===0xD8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47);
-    if(isImg){img.src=URL.createObjectURL(new Blob([buf]));return;}
-    let t=new TextDecoder().decode(buf).trim();
-    t=t.replace(/^data:[^,]*,/,'').replace(/\s+/g,'');
-    const bin=atob(t),arr=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-    img.src=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}));
-  }catch(e){img.src=url;} // fetch 失败时回退直连
-}
-loadImg(imgA,INTACT);loadImg(imgB,CRUSHED);
-addEventListener('resize',resize);
-resize();
-</script>
-</body>
-</html>
+"use strict";
+const FLAVORS=[
+{name:"脆皮巧克力",file:"ball-choco.jpg",core:["#f3d9b8","#d9a05f","#a96a35"],crumb:"#5a3418",desc:"牛奶巧克力脆壳，敲起来咚咚响。点几下裂纹会从指尖长开，爆开是软糯的焦糖奶芯，趁热揉一揉最解压。"},
+{name:"脆皮草莓",file:"ball-strawberry.jpg",core:["#ffe3ec","#ffb3c9","#f2769b"],crumb:"#d94f7d",desc:"粉粉的草莓脆壳带着籽粒，捏碎是酸甜的草莓奶芯。舍不得捏碎的脆皮，在这里放心捏。"},
+{name:"脆皮抹茶",file:"ball-matcha.jpg",core:["#eef3d8","#c4d69a","#7d9b57"],crumb:"#55703a",desc:"抹茶脆壳撒着细粉，微苦清香。裂开以后是绵密的抹茶奶芯，越揉越顺滑。"},
+{name:"脆皮咸蛋黄",file:"ball-yolk.jpg",core:["#fff0c2","#ffc95e","#f08c1e"],crumb:"#d97a16",desc:"金黄的咸蛋黄脆壳，油润出沙。捏爆的瞬间流心淌出来，是五款里最馋人的一颗。"},
+{name:"脆皮水蜜桃",file:"ball-peach.jpg",core:["#fff1e2","#ffd3b3","#ff9d7a"],crumb:"#e87a5a",desc:"水蜜桃的粉白脆壳，带着一层薄薄的果粉。爆开是清甜的桃子软芯，捏完手都香了。"}];
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d"),stage=document.getElementById("stage");
+const titleEl=document.getElementById("title"),hintEl=document.getElementById("hint"),dotsEl=document.getElementById("dots");
+let W=0,H=0,DPR=1,idx=0,img=null,imgReady=false,hits=0,need=6,burst=false,cracks=[],crumbs=[],drips=[];
+let squash=0,squashV=0,coreSquash=0,coreV=0,burstT=0,last=performance.now(),audio=null;
+FLAVORS.forEach((f,i)=>{const b=document.createElement("button");b.className="dot";b.setAttribute("aria-label",f.name);b.onclick=()=>switchTo(i);dotsEl.appendChild(b);});
+function resize(){const r=stage.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);
+async function loadImg(url){const im=new Image();
+ try{const buf=await(await fetch(url)).arrayBuffer();const u=new Uint8Array(buf);let blob;
+  if((u[0]===0xFF&&u[1]===0xD8)||(u[0]===0x89&&u[1]===0x50)){blob=new Blob([buf],{type:"image/jpeg"});}
+  else{let txt=new TextDecoder().decode(buf).trim().replace(/^data:[^,]*,/,"").replace(/\s+/g,"");
+   const bin=atob(txt),bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   blob=new Blob([bytes],{type:"image/jpeg"});}
+  im.src=URL.createObjectURL(blob);
+ }catch(e){im.src=url;}
+ return new Promise(res=>{im.onload=()=>res(im);im.onerror=()=>res(im);});}
+async function switchTo(i){idx=(i+FLAVORS.length)%FLAVORS.length;const f=FLAVORS[idx];
+ titleEl.textContent="捏一捏"+f.name;document.title="捏一捏"+f.name;
+ [...dotsEl.children].forEach((d,j)=>d.classList.toggle("on",j===idx));
+ resetState();imgReady=false;hintEl.textContent="点一点，捏捏脆皮";
+ img=await loadImg(f.file);imgReady=true;}
+function resetState(){hits=0;need=5+Math.floor(Math.random()*4);burst=false;burstT=0;cracks=[];crumbs=[];drips=[];squash=0;squashV=0;coreSquash=0;coreV=0;}
+function ballGeom(){return{cx:W/2,cy:H*0.54,r:Math.min(W,H)*0.335};}
+function coverRect(){const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;return{x:(W-w)/2,y:(H-h)/2,w,h};}
+function drawImageSquashed(){const g=ballGeom(),r=coverRect();ctx.save();
+ ctx.translate(g.cx,g.cy+g.r);ctx.scale(1+squash*0.55,1-squash);ctx.translate(-g.cx,-(g.cy+g.r));
+ ctx.drawImage(img,r.x,r.y,r.w,r.h);ctx.restore();}
+function drawCore(){const g=ballGeom(),f=FLAVORS[idx];
+ const rx=g.r*0.86*(1+coreSquash*0.5),ry=g.r*0.78*(1-coreSquash);
+ const grad=ctx.createRadialGradient(g.cx-rx*0.35,g.cy-ry*0.45,10,g.cx,g.cy,rx*1.15);
+ grad.addColorStop(0,f.core[0]);grad.addColorStop(0.55,f.core[1]);grad.addColorStop(1,f.core[2]);
+ ctx.save();ctx.shadowColor="rgba(90,50,20,.35)";ctx.shadowBlur=24;ctx.shadowOffsetY=12;
+ ctx.beginPath();ctx.ellipse(g.cx,g.cy+6,rx,ry,0,0,Math.PI*2);ctx.fillStyle=grad;ctx.fill();ctx.restore();
+ ctx.save();ctx.globalAlpha=.5;ctx.fillStyle="#fff";
+ ctx.beginPath();ctx.ellipse(g.cx-rx*0.38,g.cy-ry*0.42,rx*0.28,ry*0.15,-0.6,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.fillStyle=f.core[1];
+ for(const d of drips){const len=d.len*Math.min(1,burstT*1.4);
+  ctx.beginPath();ctx.ellipse(d.x,d.y+len/2,d.w,len/2+4,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(d.x,d.y+len,d.w*0.95,0,Math.PI*2);ctx.fill();}}
+function drawSplit(){const g=ballGeom(),r=coverRect();
+ const t=Math.min(1,burstT),ease=1-Math.pow(1-t,3);
+ for(const side of[-1,1]){ctx.save();ctx.beginPath();
+  if(side<0)ctx.rect(0,0,g.cx,H);else ctx.rect(g.cx,0,W-g.cx,H);
+  ctx.clip();ctx.translate(g.cx,g.cy+g.r*0.7);ctx.rotate(side*0.16*ease);
+  ctx.translate(side*g.r*0.42*ease,g.r*0.10*ease);ctx.translate(-g.cx,-(g.cy+g.r*0.7));
+  ctx.drawImage(img,r.x,r.y,r.w,r.h);ctx.restore();}}
+function drawCracks(){for(const c of cracks){for(const pass of[0,1]){ctx.save();
+ ctx.strokeStyle=pass?"rgba(255,240,220,.75)":"rgba(40,20,8,.85)";
+ ctx.lineWidth=pass?1:2.4;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.translate(pass?1.2:0,pass?1.2:0);ctx.beginPath();
+ c.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ ctx.stroke();ctx.restore();}}}
+function drawCrumbs(dt){const f=FLAVORS[idx];crumbs=crumbs.filter(c=>c.y<H+20);
+ for(const c of crumbs){c.vy+=900*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.rot+=c.vr*dt;
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.rot);ctx.fillStyle=f.crumb;ctx.globalAlpha=.92;
+  ctx.beginPath();ctx.moveTo(-c.s,0);ctx.lineTo(0,-c.s*0.7);ctx.lineTo(c.s,c.s*0.4);ctx.lineTo(-c.s*0.3,c.s);ctx.closePath();ctx.fill();ctx.restore();}}
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ squashV+=(-squash*180-squashV*9)*dt;squash+=squashV*dt;
+ coreV+=(-coreSquash*140-coreV*8)*dt;coreSquash+=coreV*dt;
+ if(burst)burstT+=dt*1.6;
+ ctx.clearRect(0,0,W,H);
+ if(imgReady&&img){if(burst){drawCore();drawSplit();}else{drawImageSquashed();drawCracks();}}
+ else{ctx.fillStyle="#8a7762";ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText("正在端上来…",W/2,H/2);}
+ drawCrumbs(dt);requestAnimationFrame(frame);}
+function ensureAudio(){if(!audio){try{audio=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+ if(audio&&audio.state==="suspended")audio.resume();}
+function crackSound(big){if(!audio)return;const t=audio.currentTime,n=big?7:4;
+ for(let i=0;i<n;i++){const dur=0.03+Math.random()*0.05,buf=audio.createBuffer(1,audio.sampleRate*dur,audio.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,1.6);
+  const src=audio.createBufferSource();src.buffer=buf;
+  const bp=audio.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800+Math.random()*2600;bp.Q.value=1.1;
+  const gn=audio.createGain();gn.gain.value=(big?0.5:0.32)/(i*0.55+1);
+  src.connect(bp).connect(gn).connect(audio.destination);src.start(t+i*(0.018+Math.random()*0.03));}}
+function squishSound(){if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),gn=audio.createGain();
+ o.type="sine";o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(120,t+0.16);
+ gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(0.22,t+0.03);
+ gn.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+ o.connect(gn).connect(audio.destination);o.start(t);o.stop(t+0.22);}
+function vibrate(p){if(navigator.vibrate)navigator.vibrate(p);}
+function addCrack(x,y){const g=ballGeom(),branches=2+Math.floor(Math.random()*3);
+ for(let b=0;b<branches;b++){let ang=Math.random()*Math.PI*2,px=x,py=y;const pts=[[px,py]];
+  const segs=4+Math.floor(Math.random()*5);
+  for(let s=0;s<segs;s++){ang+=(Math.random()-0.5)*1.1;
+   const len=g.r*(0.14+Math.random()*0.2);px+=Math.cos(ang)*len;py+=Math.sin(ang)*len*0.92;
+   const dx=px-g.cx,dy=(py-g.cy)/0.95,dist=Math.hypot(dx,dy);
+   if(dist>g.r*0.98){px=g.cx+dx/dist*g.r*0.98;py=g.cy+dy/dist*g.r*0.93;pts.push([px,py]);break;}
+   pts.push([px,py]);}
+  cracks.push({pts});}}
+function spawnCrumbs(x,y,n,spread){for(let i=0;i<n;i++)crumbs.push({x,y,
+ vx:(Math.random()-0.5)*spread,vy:-60-Math.random()*180,s:2.5+Math.random()*5,
+ rot:Math.random()*6.3,vr:(Math.random()-0.5)*14});}
+function hit(x,y){ensureAudio();const g=ballGeom();
+ if(Math.hypot(x-g.cx,(y-g.cy)/0.95)>g.r*1.06)return;
+ if(burst){coreSquash=Math.min(0.22,coreSquash+0.16);coreV+=2.2;
+  squishSound();vibrate(12);spawnCrumbs(x,y,3,120);return;}
+ hits++;squash=Math.min(0.16,squash+0.11);squashV+=2.6;
+ addCrack(x,y);spawnCrumbs(x,y,10,300);
+ if(hits>=need){burst=true;burstT=0;
+  drips=[-0.45,-0.15,0.18,0.48].map(k=>({x:g.cx+k*g.r,y:g.cy+g.r*0.55,w:5+Math.random()*5,len:g.r*(0.22+Math.random()*0.3)}));
+  spawnCrumbs(g.cx,g.cy,42,520);crackSound(true);vibrate([30,40,60]);
+  hintEl.textContent="爆开啦，再点点软芯";
+ }else{crackSound(false);vibrate(18);
+  hintEl.textContent=hits>=need-2?"快裂开了，再捏一下":"咔嚓，再点一点";}}
+let downPos=null,downTime=0;
+stage.addEventListener("pointerdown",e=>{const r=stage.getBoundingClientRect();
+ downPos=[e.clientX-r.left,e.clientY-r.top];downTime=performance.now();});
+stage.addEventListener("pointerup",e=>{if(!downPos)return;const r=stage.getBoundingClientRect();
+ const x=e.clientX-r.left,y=e.clientY-r.top,dx=x-downPos[0],dy=y-downPos[1];downPos=null;
+ if(Math.abs(dx)>64&&Math.abs(dx)>Math.abs(dy)*1.6){switchTo(idx+(dx<0?1:-1));return;}
+ if(performance.now()-downTime<600)hit(x,y);});
+stage.addEventListener("pointercancel",()=>downPos=null);
+document.getElementById("prev").onclick=()=>switchTo(idx-1);
+document.getElementById("next").onclick=()=>switchTo(idx+1);
+document.getElementById("reset").onclick=()=>{resetState();hintEl.textContent="点一点，捏捏脆皮";};
+const overlay=document.getElementById("overlay");
+document.getElementById("openDetail").onclick=()=>{
+ document.getElementById("dTitle").textContent=FLAVORS[idx].name;
+ document.getElementById("dText").textContent=FLAVORS[idx].desc;
+ overlay.classList.add("show");};
+document.getElementById("again").onclick=()=>{overlay.classList.remove("show");
+ resetState();hintEl.textContent="点一点，捏捏脆皮";};
+overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("show");});
+resize();switchTo(0);requestAnimationFrame(frame);
+</script></body></html>
