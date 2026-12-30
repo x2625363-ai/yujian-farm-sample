@@ -181,7 +181,22 @@ likeBtn.onclick=e=>{
     document.body.appendChild(h);setTimeout(()=>h.remove(),1050);}
 };
 imgA.onload=imgB.onload=()=>{ready++;draw();};
-imgA.src=INTACT;imgB.src=CRUSHED;
+// GitHub 推送的二进制图片实际存成 base64 文本：fetch 后检测内容，
+// 真图片（JPEG/PNG 魔数）直接用，base64 文本则 atob 转 Blob 再用。
+async function loadImg(img,url){
+  try{
+    const buf=await (await fetch(url)).arrayBuffer();
+    const b=new Uint8Array(buf);
+    const isImg=(b[0]===0xFF&&b[1]===0xD8)||(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47);
+    if(isImg){img.src=URL.createObjectURL(new Blob([buf]));return;}
+    let t=new TextDecoder().decode(buf).trim();
+    t=t.replace(/^data:[^,]*,/,'').replace(/\s+/g,'');
+    const bin=atob(t),arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    img.src=URL.createObjectURL(new Blob([arr],{type:'image/jpeg'}));
+  }catch(e){img.src=url;} // fetch 失败时回退直连
+}
+loadImg(imgA,INTACT);loadImg(imgB,CRUSHED);
 addEventListener('resize',resize);
 resize();
 </script>
